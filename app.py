@@ -13,7 +13,7 @@ db.init_app(app)
 # --- Add Login Manager Setup ---
 login_manager = LoginManager()
 login_manager.init_app(app)
-login_manager.login_view = 'login' # Where to send users if they aren't logged in
+login_manager.login_view = 'login'
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -22,30 +22,23 @@ def load_user(user_id):
 # --- Routes ---
 @app.route('/')
 def home():
-    # We will use the layout soon
     return render_template('layout.html')
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
-        # 1. Get data from form
         username = request.form.get('username')
         email = request.form.get('email')
         password = request.form.get('password')
 
-        # 2. Check if user already exists
         user_exists = User.query.filter_by(email=email).first()
         if user_exists:
             flash('Email already registered! Try logging in.', 'danger')
             return redirect(url_for('register'))
 
-        # 3. Hash the password (Make it unreadable)
         hashed_password = generate_password_hash(password, method='pbkdf2:sha256')
-
-        # 4. Create new User
         new_user = User(username=username, email=email, password=hashed_password)
 
-        # 5. Save to DB
         try:
             db.session.add(new_user)
             db.session.commit()
@@ -62,44 +55,59 @@ def login():
         email = request.form.get('email')
         password = request.form.get('password')
 
-        # 1. Find user by email
         user = User.query.filter_by(email=email).first()
 
-        # 2. Check if user exists AND password matches
         if user and check_password_hash(user.password, password):
-            login_user(user) # This creates the session!
+            login_user(user)
             flash('Login Successful! Welcome back.', 'success')
-            return redirect(url_for('dashboard')) # We will make this page next
+            return redirect(url_for('dashboard')) 
         else:
             flash('Login failed. Check email and password.', 'danger')
 
     return render_template('login.html')
 
-if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
-    app.run(debug=True)
-
-
 
 @app.route('/dashboard')
-@login_required  # Make sure to import login_required if you use this!
+@login_required
 def dashboard():
-    return render_template('dashboard.html', user=current_user)
-    # Later we will replace this string with: render_template('dashboard.html')
+    # Fetch all transactions linked to the current user
+    # We use 'current_user.transactions' because of the relationship in models.py
+    transactions = current_user.transactions 
+    return render_template('dashboard.html', name=current_user.username, transactions=transactions)
 
+@app.route('/add', methods=['GET', 'POST'])
+@login_required
+def add_transaction():
+    if request.method == 'POST':
+        amount = request.form.get('amount')
+        category = request.form.get('category')
+        type = request.form.get('type')
 
+        # Create the transaction object
+        new_transaction = Transaction(
+            amount=amount, 
+            category=category, 
+            type=type, 
+            author=current_user # This links it to the logged-in user
+        )
+
+        # Save to DB
+        db.session.add(new_transaction)
+        db.session.commit()
+        
+        flash('Transaction Added Successfully!', 'success')
+        return redirect(url_for('dashboard'))
+
+    return render_template('add_transaction.html')
 
 @app.route('/logout')
+@login_required
 def logout():
-    logout_user()  # This clears the user session
-    return redirect(url_for('login')) # Redirects them back to the login page
+    logout_user()
+    return redirect(url_for('login'))
 
-
-from flask_login import login_required, current_user
-
-@app.route('/dashboard')
-@login_required  # This protects the page so only logged-in users can see it
-def dashboard():
-    # We will pass the 'name' variable to the HTML
-    return render_template('dashboard.html', name=current_user.username)
+# --- Main Execution Block ---
+if __name__ == '__main__':
+    with app.app_context():
+        db.create_all() # This creates the tables if they don't exist
+    app.run(debug=True)

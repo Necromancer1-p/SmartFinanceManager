@@ -21,8 +21,7 @@
                 <h2 class="card-title">Welcome back, {{ name }}! 👋</h2>
                 <p class="text-muted">Here is an overview of your finances.</p>
                 <div class="d-grid gap-2 d-md-block">
-                    <button class="btn btn-success">+ Add Income</button>
-                    <button class="btn btn-danger">+ Add Expense</button>
+                    <a href="{{ url_for('add_transaction') }}" class="btn btn-primary">+ Add New Transaction</a>
                 </div>
             </div>
         </div>
@@ -42,18 +41,24 @@
                         </tr>
                     </thead>
                     <tbody>
+                        {% for t in transactions %}
                         <tr>
-                            <td>2025-01-12</td>
-                            <td>Food</td>
-                            <td><span class="badge bg-danger">Expense</span></td>
-                            <td>₹ 250</td>
+                            <td>{{ t.date_posted.strftime('%Y-%m-%d') }}</td> 
+                            <td>{{ t.category }}</td>
+                            <td>
+                                {% if t.type == 'Income' %}
+                                    <span class="badge bg-success">Income</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Expense</span>
+                                {% endif %}
+                            </td>
+                            <td>₹ {{ t.amount }}</td>
                         </tr>
+                        {% else %}
                         <tr>
-                            <td>2025-01-11</td>
-                            <td>Freelance</td>
-                            <td><span class="badge bg-success">Income</span></td>
-                            <td>₹ 5,000</td>
+                            <td colspan="4" class="text-center text-muted">No transactions found. Add one above!</td>
                         </tr>
+                        {% endfor %}
                     </tbody>
                 </table>
             </div>
