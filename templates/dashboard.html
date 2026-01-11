@@ -19,6 +19,13 @@
         <div class="card shadow-sm mb-4">
             <div class="card-body">
                 <h2 class="card-title">Welcome back, {{ name }}! 👋</h2>
+                
+                <div class="my-3">
+                    <h5 class="text-muted">Current Balance</h5>
+                    <h1 class="display-4 {% if balance >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        ₹ {{ balance }}
+                    </h1>
+                </div>
                 <p class="text-muted">Here is an overview of your finances.</p>
                 <div class="d-grid gap-2 d-md-block">
                     <a href="{{ url_for('add_transaction') }}" class="btn btn-primary">+ Add New Transaction</a>
@@ -38,6 +45,7 @@
                             <th>Category</th>
                             <th>Type</th>
                             <th>Amount</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -53,6 +61,13 @@
                                 {% endif %}
                             </td>
                             <td>₹ {{ t.amount }}</td>
+                            <td>
+                                <a href="{{ url_for('delete_transaction', id=t.id) }}" 
+                                    class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('Are you sure you want to delete this transaction?')">
+                                    Delete
+                                </a>
+                            </td>
                         </tr>
                         {% else %}
                         <tr>

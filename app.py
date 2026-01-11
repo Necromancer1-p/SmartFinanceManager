@@ -68,12 +68,19 @@ def login():
 
 
 @app.route('/dashboard')
-@login_required
+@login_required 
 def dashboard():
-    # Fetch all transactions linked to the current user
-    # We use 'current_user.transactions' because of the relationship in models.py
-    transactions = current_user.transactions 
-    return render_template('dashboard.html', name=current_user.username, transactions=transactions)
+    transactions = current_user.transactions
+    
+    # 1. Calculate Income and Expense totals
+    total_income = sum(t.amount for t in transactions if t.type == 'Income')
+    total_expense = sum(t.amount for t in transactions if t.type == 'Expense')
+    
+    # 2. Calculate final balance
+    balance = total_income - total_expense
+    
+    # 3. Pass 'balance' to the HTML
+    return render_template('dashboard.html', name=current_user.username, transactions=transactions, balance=balance)
 
 @app.route('/add', methods=['GET', 'POST'])
 @login_required
@@ -99,6 +106,26 @@ def add_transaction():
         return redirect(url_for('dashboard'))
 
     return render_template('add_transaction.html')
+
+# app.py
+
+@app.route('/delete/<int:id>')
+@login_required
+def delete_transaction(id):
+    # 1. Get the transaction by ID (or show 404 error if not found)
+    transaction = Transaction.query.get_or_404(id)
+    
+    # 2. Security Check: Ensure the user actually owns this transaction!
+    if transaction.author != current_user:
+        flash('You cannot delete someone else\'s transaction!', 'danger')
+        return redirect(url_for('dashboard'))
+
+    # 3. Delete it
+    db.session.delete(transaction)
+    db.session.commit()
+    
+    flash('Transaction Deleted!', 'info')
+    return redirect(url_for('dashboard'))
 
 @app.route('/logout')
 @login_required
