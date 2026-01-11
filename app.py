@@ -2,14 +2,16 @@ from flask import Flask, render_template
 from flask_sqlalchemy import SQLAlchemy
 
 app = Flask(__name__)
-# Secret key for sessions (keep it secret in real life)
 app.config['SECRET_KEY'] = 'parth_secret_key'
-# Database configuration
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///finance.db'
 
 db = SQLAlchemy(app)
 
-# --- Routes ---
+# --- ADD THIS LINE HERE ---
+# This tells the app about the tables we defined in models.py
+from models import User, Transaction 
+# --------------------------
+
 @app.route('/')
 def home():
     return "<h1>Smart Finance Manager is Live!</h1>"
