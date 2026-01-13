@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Smart Finance</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body class="bg-light">
 
@@ -33,11 +34,45 @@
             </div>
         </div>
 
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Expense Breakdown</h5>
+            </div>
+            <div class="card-body">
+                <div style="max-height: 400px; position: relative;">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+            </div>
+        </div>
+
         <div class="card shadow-sm">
             <div class="card-header bg-white">
                 <h5 class="mb-0">Recent Transactions</h5>
             </div>
             <div class="card-body">
+                <form method="GET" action="{{ url_for('dashboard') }}" class="row g-2 mb-3 align-items-center">
+                    <div class="col-md-4">
+                        <input type="text" name="q" class="form-control" placeholder="Search category..." value="{{ request.args.get('q', '') }}">
+                    </div>
+
+                    <div class="col-md-3">
+                        <input type="date" name="start_date" class="form-control" value="{{ request.args.get('start_date', '') }}" title="Start Date">
+                    </div>
+
+                    <div class="col-md-3">
+                        <input type="date" name="end_date" class="form-control" value="{{ request.args.get('end_date', '') }}" title="End Date">
+                    </div>
+
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-secondary w-100">Filter</button>
+                    </div>
+    
+                    {% if request.args.get('q') or request.args.get('start_date') or request.args.get('end_date') %}
+                    <div class="col-12 text-end">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-sm btn-link text-decoration-none">Clear Filters</a>
+                    </div>
+                    {% endif %}
+                </form>
                 <table class="table table-hover">
                     <thead>
                         <tr>
@@ -49,7 +84,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for t in transactions %}
+                        {% for t in transactions.items %}
                         <tr>
                             <td>{{ t.date_posted.strftime('%Y-%m-%d') }}</td> 
                             <td>{{ t.category }}</td>
@@ -62,23 +97,87 @@
                             </td>
                             <td>₹ {{ t.amount }}</td>
                             <td>
+                                <a href="{{ url_for('edit_transaction', id=t.id) }}" class="btn btn-sm btn-outline-warning">Edit</a>
                                 <a href="{{ url_for('delete_transaction', id=t.id) }}" 
-                                    class="btn btn-sm btn-outline-danger"
-                                    onclick="return confirm('Are you sure you want to delete this transaction?')">
-                                    Delete
+                                   class="btn btn-sm btn-outline-danger"
+                                   onclick="return confirm('Are you sure you want to delete this transaction?')">
+                                   Delete
                                 </a>
                             </td>
                         </tr>
                         {% else %}
                         <tr>
-                            <td colspan="4" class="text-center text-muted">No transactions found. Add one above!</td>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                {% if request.args.get('start_date') or request.args.get('end_date') or request.args.get('q') %}
+                                    <h5>🔍 No transactions found for these dates/filters.</h5>
+                                    <a href="{{ url_for('dashboard') }}" class="btn btn-sm btn-outline-primary mt-2">Clear Filters</a>
+                                {% else %}
+                                    <h5>Your transaction history is empty.</h5>
+                                    <p>Start by adding your first income or expense above!</p>
+                                {% endif %}
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
+
+               {% if transactions.pages > 1 %}
+               <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+        
+                        {% if transactions.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('dashboard', page=transactions.prev_num, q=request.args.get('q')) }}">Previous</a>
+                        </li>  
+                        {% else %}
+                        <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                        {% endif %}
+
+                        <li class="page-item disabled">
+                            <span class="page-link">Page {{ transactions.page }} of {{ transactions.pages }}</span>
+                        </li>
+
+                        {% if transactions.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('dashboard', page=transactions.next_num, q=request.args.get('q')) }}">Next</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled"><span class="page-link">Next</span></li>
+                        {% endif %}
+        
+                    </ul>
+                </nav>
+                {% endif %}
             </div>
         </div>
     </div>
+
+    <script>
+        // Grab the data sent from Flask
+        const labels = JSON.parse('{{ labels | tojson | safe }}');
+        const data = JSON.parse('{{ values | tojson | safe }}');
+
+        const ctx = document.getElementById('expenseChart').getContext('2d');
+        const myChart = new Chart(ctx, {
+            type: 'doughnut', // You can change this to 'pie' or 'bar' later!
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Expense Amount (₹)',
+                    data: data,
+                    backgroundColor: [
+                        '#FF6384', // Red
+                        '#36A2EB', // Blue
+                        '#FFCE56', // Yellow
+                        '#4BC0C0', // Teal
+                        '#9966FF', // Purple
+                        '#FF9F40'  // Orange
+                    ],
+                    hoverOffset: 4
+                }]
+            }
+        });
+    </script>
 
 </body>
 </html>

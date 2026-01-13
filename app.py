@@ -3,6 +3,7 @@ from extensions import db
 from models import User, Transaction
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import LoginManager, login_user, login_required, logout_user, current_user
+from datetime import datetime
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'parth_secret_key'
@@ -70,17 +71,65 @@ def login():
 @app.route('/dashboard')
 @login_required 
 def dashboard():
-    transactions = current_user.transactions
+    # 1. Get Search Query & Page Number
+    query = request.args.get('q')
+    start_date_str = request.args.get('start_date') 
+    end_date_str = request.args.get('end_date')
+    page = request.args.get('page', 1, type=int)
+    per_page = 10 
+
+    # 2. Base Query
+    sql_query = Transaction.query.filter_by(user_id=current_user.id)
+
+    # 3. Apply Search Filter
+    if query:
+        sql_query = sql_query.filter(
+            (Transaction.category.contains(query)) | 
+            (Transaction.type.contains(query))
+        )
+
+    if start_date_str:
+        # Convert string '2025-01-01' to datetime object
+        start_date = datetime.strptime(start_date_str, '%Y-%m-%d')
+        sql_query = sql_query.filter(Transaction.date_posted >= start_date)
+
+    if end_date_str:
+        # Convert string to datetime object
+        end_date = datetime.strptime(end_date_str, '%Y-%m-%d')
+        # We add '23:59:59' logic indirectly or just use date, 
+        # but simple comparison works for now.
+        sql_query = sql_query.filter(Transaction.date_posted <= end_date)    
     
-    # 1. Calculate Income and Expense totals
-    total_income = sum(t.amount for t in transactions if t.type == 'Income')
-    total_expense = sum(t.amount for t in transactions if t.type == 'Expense')
-    
-    # 2. Calculate final balance
+    # QUERY 1: Get ALL transactions for the Chart & Balance (No limit!)
+    all_transactions = sql_query.order_by(Transaction.date_posted.desc()).all()
+
+    # QUERY 2: Get ONLY 10 transactions for the Table
+    pagination = sql_query.order_by(Transaction.date_posted.desc()).paginate(page=page, per_page=per_page)
+
+
+    # 4. Calculate Balance & Charts using 'all_transactions' (NOT pagination)
+    total_income = sum(t.amount for t in all_transactions if t.type == 'Income')
+    total_expense = sum(t.amount for t in all_transactions if t.type == 'Expense')
     balance = total_income - total_expense
+
+    expense_data = {}
+    for t in all_transactions: 
+        if t.type == 'Expense':
+            if t.category in expense_data:
+                expense_data[t.category] += t.amount
+            else:
+                expense_data[t.category] = t.amount
     
-    # 3. Pass 'balance' to the HTML
-    return render_template('dashboard.html', name=current_user.username, transactions=transactions, balance=balance)
+    labels = list(expense_data.keys())
+    values = list(expense_data.values())
+    
+    # 5. Send data to HTML
+    return render_template('dashboard.html', 
+                           name=current_user.username, 
+                           transactions=pagination, # Send the 10 rows for the table
+                           balance=balance,         # Send the correct balance
+                           labels=labels,           # Send the correct chart data
+                           values=values)
 
 @app.route('/add', methods=['GET', 'POST'])
 @login_required
@@ -107,7 +156,6 @@ def add_transaction():
 
     return render_template('add_transaction.html')
 
-# app.py
 
 @app.route('/delete/<int:id>')
 @login_required
@@ -126,6 +174,30 @@ def delete_transaction(id):
     
     flash('Transaction Deleted!', 'info')
     return redirect(url_for('dashboard'))
+
+@app.route('/edit/<int:id>', methods=['GET', 'POST'])
+@login_required
+def edit_transaction(id):
+    # 1. Fetch the transaction
+    transaction = Transaction.query.get_or_404(id)
+
+    # 2. Security Check (Ensure user owns it)
+    if transaction.author != current_user:
+        flash('You cannot edit this transaction!', 'danger')
+        return redirect(url_for('dashboard'))
+
+    # 3. Process the Edit Form
+    if request.method == 'POST':
+        transaction.amount = request.form.get('amount')
+        transaction.category = request.form.get('category')
+        transaction.type = request.form.get('type')
+
+        db.session.commit()
+        flash('Transaction Updated Successfully!', 'success')
+        return redirect(url_for('dashboard'))
+
+    # 4. Show the form with existing data
+    return render_template('edit_transaction.html', transaction=transaction)
 
 @app.route('/logout')
 @login_required
