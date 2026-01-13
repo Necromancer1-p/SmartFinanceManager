@@ -34,13 +34,30 @@
             </div>
         </div>
 
-        <div class="card shadow-sm mb-4">
-            <div class="card-header bg-white">
-                <h5 class="mb-0">Expense Breakdown</h5>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Expense Breakdown</h5>
+                    </div>
+                    <div class="card-body">
+                        <div style="max-height: 300px; position: relative;">
+                            <canvas id="expenseChart"></canvas>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="card-body">
-                <div style="max-height: 400px; position: relative;">
-                    <canvas id="expenseChart"></canvas>
+
+            <div class="col-md-6">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Income vs Expense</h5>
+                    </div>
+                    <div class="card-body">
+                        <div style="max-height: 300px; position: relative;">
+                            <canvas id="comparisonChart"></canvas>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -175,6 +192,44 @@
                     ],
                     hoverOffset: 4
                 }]
+            }
+        });
+
+        const income = JSON.parse('{{ total_income | tojson | safe }}');
+        const expense = JSON.parse('{{ total_expense | tojson | safe }}');
+
+        const ctx2 = document.getElementById('comparisonChart').getContext('2d');
+        const comparisonChart = new Chart(ctx2, {
+            type: 'bar', // Bar chart type
+            data: {
+                labels: ['Income', 'Expense'],
+                datasets: [{
+                    label: 'Amount (₹)',
+                    data: [income, expense],
+                    backgroundColor: [
+                        '#2ecc71', // Green for Income
+                        '#e74c3c'  // Red for Expense
+                    ],
+                    borderColor: [
+                        '#27ae60',
+                        '#c0392b'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false // Hide label because the colors explain it
+                    }
+                }
             }
         });
     </script>

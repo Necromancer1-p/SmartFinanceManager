@@ -129,7 +129,32 @@ def dashboard():
                            transactions=pagination, # Send the 10 rows for the table
                            balance=balance,         # Send the correct balance
                            labels=labels,           # Send the correct chart data
-                           values=values)
+                           values=values,
+                           total_income=total_income,  
+                           total_expense=total_expense)
+
+@app.route('/profile', methods=['GET', 'POST'])
+@login_required
+def profile():
+    if request.method == 'POST':
+        # 1. Get new data from form
+        new_username = request.form.get('username')
+        new_email = request.form.get('email')
+
+        # 2. Update the current user object
+        current_user.username = new_username
+        current_user.email = new_email
+
+        # 3. Try to save (Handle error if username/email is taken)
+        try:
+            db.session.commit()
+            flash('Profile updated successfully!', 'success')
+            return redirect(url_for('profile'))
+        except:
+            db.session.rollback() # Cancel the changes if error
+            flash('Error! That username or email is already taken.', 'danger')
+
+    return render_template('profile.html', user=current_user)
 
 @app.route('/add', methods=['GET', 'POST'])
 @login_required
