@@ -7,12 +7,14 @@
         --home-card-bg: rgba(255, 255, 255, 0.8);
         --home-text: #212529;
         --feature-icon-bg: rgba(13, 110, 253, 0.1);
+        --accordion-bg: rgba(255, 255, 255, 0.6);
     }
     
     [data-bs-theme="dark"] {
         --home-card-bg: rgba(15, 23, 42, 0.6); /* Dark Glass */
         --home-text: #e2e8f0;
         --feature-icon-bg: rgba(56, 189, 248, 0.15);
+        --accordion-bg: rgba(15, 23, 42, 0.4);
     }
 
     /* Glass Cards */
@@ -42,6 +44,27 @@
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
     }
+
+    /* FAQ Accordion Styling */
+    .accordion-item {
+        background: var(--accordion-bg);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.1);
+        color: var(--home-text);
+        border-radius: 15px !important;
+        margin-bottom: 15px;
+        overflow: hidden;
+    }
+    .accordion-button {
+        background: transparent;
+        color: var(--home-text);
+        font-weight: bold;
+        box-shadow: none !important;
+    }
+    .accordion-button:not(.collapsed) {
+        background: rgba(13, 110, 253, 0.1);
+        color: #0d6efd;
+    }
 </style>
 
 <div class="row align-items-center mb-5 mt-5" style="min-height: 80vh;">
@@ -67,7 +90,7 @@
                 <a class="btn btn-primary btn-lg px-5 py-3 rounded-pill shadow-lg fw-bold" href="{{ url_for('register') }}">
                     Get Started Free
                 </a>
-                {% endif %}
+            {% endif %}
         </div>
         
         <div class="mt-4 small text-muted">
@@ -161,6 +184,58 @@
                     </div>
                 </div>
                 <p class="fst-italic opacity-75">"Finally, I know where my salary disappears. Highly recommended!"</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold display-6">Got Questions? 🤔</h2>
+                <p class="text-muted">We have got answers.</p>
+            </div>
+
+            <div class="accordion" id="faqAccordion">
+                <div class="accordion-item shadow-sm">
+                    <h2 class="accordion-header" id="headingOne">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                            Is this app really free?
+                        </button>
+                    </h2>
+                    <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body opacity-75">
+                            <strong>Yes!</strong> Smart Finance Manager is 100% free for individual users. You can track unlimited transactions without paying a single rupee.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item shadow-sm">
+                    <h2 class="accordion-header" id="headingTwo">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                            Is my data secure?
+                        </button>
+                    </h2>
+                    <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body opacity-75">
+                            Absolutely. We use industry-standard encryption to protect your account. We never share your financial data with advertisers or third parties.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item shadow-sm">
+                    <h2 class="accordion-header" id="headingThree">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                            Can I export my data?
+                        </button>
+                    </h2>
+                    <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body opacity-75">
+                            Yes, you can export all your transaction history to a <strong>CSV/Excel file</strong> with just one click from your Dashboard.
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
