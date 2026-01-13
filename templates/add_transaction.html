@@ -3,35 +3,71 @@
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-6">
-        <div class="card shadow">
-            <div class="card-header bg-dark text-white">
-                <h4 class="mb-0">Add New Transaction</h4>
+        <div class="card shadow-lg border-0 rounded-4">
+            <div class="card-header bg-transparent border-0 pt-4 pb-0">
+                <h4 class="mb-0 fw-bold">💸 Add Transaction</h4>
             </div>
-            <div class="card-body">
+            <div class="card-body p-4">
                 <form method="POST">
-                    <div class="mb-3">
-                        <label class="form-label">Amount (₹)</label>
-                        <input type="number" step="0.01" name="amount" class="form-control" placeholder="e.g. 500" required>
+                    
+                    <div class="mb-4 text-center">
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="type" id="type-expense" value="Expense" checked>
+                            <label class="btn btn-outline-danger btn-lg" for="type-expense">📉 Expense</label>
+
+                            <input type="radio" class="btn-check" name="type" id="type-income" value="Income">
+                            <label class="btn btn-outline-success btn-lg" for="type-income">📈 Income</label>
+                        </div>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Category</label>
-                        <input type="text" name="category" class="form-control" placeholder="e.g. Food, Salary, Rent" required>
+                        <label class="form-label small fw-bold text-muted">DATE</label>
+                        <input type="date" name="date" class="form-control form-control-lg" 
+                               value="{{ request.args.get('date', today) }}" required>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Type</label>
-                        <select name="type" class="form-select">
-                            <option value="Expense">Expense</option>
-                            <option value="Income">Income</option>
-                        </select>
+                        <label class="form-label small fw-bold text-muted">CATEGORY</label>
+                        <input type="text" name="category" list="categoryOptions" class="form-control form-control-lg" 
+                               placeholder="e.g. Chai, Metro, Salary" required>
+                        <datalist id="categoryOptions">
+                            <option value="Food 🍔">
+                            <option value="Travel 🚕">
+                            <option value="Groceries 🥦">
+                            <option value="Rent 🏠">
+                            <option value="Salary 💰">
+                            <option value="UPI Transfer 📱">
+                            <option value="Entertainment 🎬">
+                        </datalist>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100">Save Transaction</button>
-                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary w-100 mt-2">Cancel</a>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted">AMOUNT (₹)</label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-light border-end-0">₹</span>
+                            <input type="number" step="0.01" name="amount" class="form-control border-start-0 ps-0" 
+                                   placeholder="0.00" required>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg shadow fw-bold rounded-pill">
+                            Save Transaction ✅
+                        </button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-light btn-sm text-muted mt-2">Cancel</a>
+                    </div>
                 </form>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', (event) => {
+        const dateInput = document.querySelector('input[name="date"]');
+        if (!dateInput.value) {
+            dateInput.valueAsDate = new Date();
+        }
+    });
+</script>
 {% endblock %}

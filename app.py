@@ -119,15 +119,44 @@ def dashboard():
     balance = total_income - total_expense
 
     expense_data = {}
+    trend_data = {}
+# Inside dashboard() function in app.py
+    
+    trend_data = {} 
+    
     for t in all_transactions: 
         if t.type == 'Expense':
+            # 1. Existing Pie Chart Logic
             if t.category in expense_data:
                 expense_data[t.category] += t.amount
             else:
                 expense_data[t.category] = t.amount
+            
+            # 2. ROBUST Line Chart Logic (Fixes the 500 Error)
+            try:
+                if isinstance(t.date_posted, str):
+                    # If it's a string (e.g., '2026-01-14'), just use it directly!
+                    # But we take only first 10 chars just in case it has time info
+                    date_str = t.date_posted[:10] 
+                else:
+                    # If it's a proper datetime object, format it
+                    date_str = t.date_posted.strftime('%Y-%m-%d')
+                
+                trend_data[date_str] = trend_data.get(date_str, 0) + t.amount
+            except Exception as e:
+                print(f"Skipping bad date for transaction {t.id}: {e}")
+                continue
+
+    # 2. For Line Chart (Date) 
+    date_str = t.date_posted.strftime('%Y-%m-%d')
+    trend_data[date_str] = trend_data.get(date_str, 0) + t.amount            
     
     labels = list(expense_data.keys())
     values = list(expense_data.values())
+
+    # Prepare Data for Line Chart (Sort by Date: Oldest -> Newest) 
+    sorted_trend_dates = sorted(trend_data.keys())
+    trend_values = [trend_data[d] for d in sorted_trend_dates]
     
     # 5. Send data to HTML
     return render_template('dashboard.html', 
@@ -136,6 +165,8 @@ def dashboard():
                            balance=balance,         # Send the correct balance
                            labels=labels,           # Send the correct chart data
                            values=values,
+                           trend_labels=sorted_trend_dates, # <--- PASS TO HTML
+                           trend_values=trend_values,       # <--- PASS TO HTML
                            total_income=total_income,  
                            total_expense=total_expense)
 
@@ -223,13 +254,21 @@ def add_transaction():
         amount = request.form.get('amount')
         category = request.form.get('category')
         type = request.form.get('type')
+        date_str = request.form.get('date') # 1. Get the date string
+
+        # 2. Convert to Python Date object
+        if date_str:
+            date_posted = datetime.strptime(date_str, '%Y-%m-%d')
+        else:
+            date_posted = datetime.utcnow()
 
         # Create the transaction object
         new_transaction = Transaction(
             amount=amount, 
             category=category, 
             type=type, 
-            author=current_user # This links it to the logged-in user
+            date_posted=date_posted, # <--- Save the CONVERTED date here
+            author=current_user
         )
 
         # Save to DB
