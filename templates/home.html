@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row align-items-center mb-5 mt-4">
+    <div class="col-lg-7 text-center text-lg-start animate__animated animate__fadeInLeft">
+        <h1 class="display-3 fw-bold mb-3" style="background: -webkit-linear-gradient(#6a11cb, #2575fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            Master Your Money 💸
+        </h1>
+        <p class="lead text-muted mb-4">
+            Stop wondering where your salary went. Track expenses, analyze income, 
+            and visualize your financial health with our smart dashboard.
+        </p>
+        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center justify-content-lg-start">
+            {% if current_user.is_authenticated %}
+                <a class="btn btn-primary btn-lg px-4 gap-3 shadow-lg" href="{{ url_for('dashboard') }}">
+                    Go to Dashboard 🚀
+                </a>
+            {% else %}
+                <a class="btn btn-primary btn-lg px-4 gap-3 shadow-lg" href="{{ url_for('register') }}">
+                    Get Started Free
+                </a>
+                <a class="btn btn-outline-secondary btn-lg px-4" href="{{ url_for('login') }}">
+                    Login
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="col-lg-5 mt-4 mt-lg-0 animate__animated animate__fadeInRight">
+        <img src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" 
+             class="img-fluid rounded-3 shadow-lg" alt="Finance Dashboard">
+    </div>
+</div>
+
+<div class="row g-4 py-5 row-cols-1 row-cols-lg-3">
+    <div class="col animate__animated animate__fadeInUp animate__delay-1s">
+        <div class="card h-100 shadow-sm border-0 bg-white">
+            <div class="card-body text-center p-4">
+                <div class="display-4 text-primary mb-3">📊</div>
+                <h3 class="fs-2">Smart Analytics</h3>
+                <p>Beautiful charts that show exactly where your money is going. No more boring spreadsheets.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col animate__animated animate__fadeInUp animate__delay-2s">
+        <div class="card h-100 shadow-sm border-0 bg-white">
+            <div class="card-body text-center p-4">
+                <div class="display-4 text-success mb-3">🔒</div>
+                <h3 class="fs-2">Secure & Safe</h3>
+                <p>Your data is encrypted and safe. We prioritize your privacy above everything else.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col animate__animated animate__fadeInUp animate__delay-3s">
+        <div class="card h-100 shadow-sm border-0 bg-white">
+            <div class="card-body text-center p-4">
+                <div class="display-4 text-warning mb-3">⚡</div>
+                <h3 class="fs-2">Instant Balance</h3>
+                <p>Real-time updates on your total balance. Add an expense, and see the math happen instantly.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

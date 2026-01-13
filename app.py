@@ -23,7 +23,7 @@ def load_user(user_id):
 # --- Routes ---
 @app.route('/')
 def home():
-    return render_template('layout.html')
+    return render_template('home.html')
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
