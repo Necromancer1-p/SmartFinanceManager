@@ -1,63 +1,202 @@
 {% extends "layout.html" %}
 
 {% block content %}
-<div class="row align-items-center mb-5 mt-4">
-    <div class="col-lg-7 text-center text-lg-start animate__animated animate__fadeInLeft">
-        <h1 class="display-3 fw-bold mb-3" style="background: -webkit-linear-gradient(#6a11cb, #2575fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
-            Master Your Money 💸
+
+<style>
+    :root {
+        --home-card-bg: rgba(255, 255, 255, 0.8);
+        --home-text: #212529;
+        --feature-icon-bg: rgba(13, 110, 253, 0.1);
+    }
+    
+    [data-bs-theme="dark"] {
+        --home-card-bg: rgba(15, 23, 42, 0.6); /* Dark Glass */
+        --home-text: #e2e8f0;
+        --feature-icon-bg: rgba(56, 189, 248, 0.15);
+    }
+
+    /* Glass Cards */
+    .feature-card, .testimonial-card {
+        background: var(--home-card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255,255,255,0.1);
+        color: var(--home-text);
+        border-radius: 20px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+
+    /* Hero Typing Effect */
+    .typing-text::after {
+        content: '|';
+        animation: blink 1s infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* Gradient Text */
+    .gradient-text {
+        background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+</style>
+
+<div class="row align-items-center mb-5 mt-5" style="min-height: 80vh;">
+    <div class="col-lg-6 animate__animated animate__fadeInLeft">
+        <span class="badge bg-primary bg-opacity-10 text-primary mb-3 px-3 py-2 rounded-pill border border-primary">
+            🚀 The #1 Finance App for You
+        </span>
+        <h1 class="display-3 fw-bold mb-3 lh-1">
+            Master Your <br>
+            <span class="gradient-text">Money Today</span>
         </h1>
-        <p class="lead text-muted mb-4">
-            Stop wondering where your salary went. Track expenses, analyze income, 
-            and visualize your financial health with our smart dashboard.
+        <p class="lead text-muted mb-4 fs-4">
+            Stop wondering where your salary went. <br>
+            <span class="text-primary fw-bold typing-text" id="typewriter"></span>
         </p>
-        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center justify-content-lg-start">
+        
+        <div class="d-grid gap-2 d-sm-flex justify-content-sm-start">
             {% if current_user.is_authenticated %}
-                <a class="btn btn-primary btn-lg px-4 gap-3 shadow-lg" href="{{ url_for('dashboard') }}">
-                    Go to Dashboard 🚀
+                <a class="btn btn-primary btn-lg px-5 py-3 rounded-pill shadow-lg fw-bold" href="{{ url_for('dashboard') }}">
+                    Go to Dashboard ⚡
                 </a>
             {% else %}
-                <a class="btn btn-primary btn-lg px-4 gap-3 shadow-lg" href="{{ url_for('register') }}">
+                <a class="btn btn-primary btn-lg px-5 py-3 rounded-pill shadow-lg fw-bold" href="{{ url_for('register') }}">
                     Get Started Free
                 </a>
-            {% endif %}
+                {% endif %}
+        </div>
+        
+        <div class="mt-4 small text-muted">
+            ✅ No credit card required &nbsp; • &nbsp; ✅ 100% Secure
         </div>
     </div>
     
-    <div class="col-lg-5 mt-4 mt-lg-0 animate__animated animate__fadeInRight">
-        <img src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" 
-             class="img-fluid rounded-3 shadow-lg" alt="Finance Dashboard">
+    <div class="col-lg-6 mt-5 mt-lg-0 animate__animated animate__fadeInRight">
+        <div class="position-relative">
+            <div class="position-absolute top-0 start-0 w-100 h-100 bg-primary rounded-circle filter blur-3xl opacity-20" style="filter: blur(70px); z-index: -1;"></div>
+            <img src="https://images.unsplash.com/photo-1579621970795-87facc2f976d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" 
+                 class="img-fluid rounded-4 shadow-lg animate__animated animate__pulse animate__infinite" 
+                 style="animation-duration: 3s;"
+                 alt="Finance Hero">
+        </div>
     </div>
 </div>
 
-<div class="row g-4 py-5 row-cols-1 row-cols-lg-3">
+<div class="row g-4 py-5 row-cols-1 row-cols-md-3">
     <div class="col animate__animated animate__fadeInUp animate__delay-1s">
-        <div class="card h-100 shadow-sm border-0 bg-white">
-            <div class="card-body text-center p-4">
-                <div class="display-4 text-primary mb-3">📊</div>
-                <h3 class="fs-2">Smart Analytics</h3>
-                <p>Beautiful charts that show exactly where your money is going. No more boring spreadsheets.</p>
+        <div class="card h-100 feature-card border-0 p-4">
+            <div class="mb-3 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px; background: var(--feature-icon-bg);">
+                <span class="fs-2">📊</span>
             </div>
+            <h3 class="fw-bold">Smart Analytics</h3>
+            <p class="opacity-75">Visual charts that break down your spending habits. See exactly where every rupee goes.</p>
         </div>
     </div>
     
     <div class="col animate__animated animate__fadeInUp animate__delay-2s">
-        <div class="card h-100 shadow-sm border-0 bg-white">
-            <div class="card-body text-center p-4">
-                <div class="display-4 text-success mb-3">🔒</div>
-                <h3 class="fs-2">Secure & Safe</h3>
-                <p>Your data is encrypted and safe. We prioritize your privacy above everything else.</p>
+        <div class="card h-100 feature-card border-0 p-4">
+            <div class="mb-3 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px; background: var(--feature-icon-bg);">
+                <span class="fs-2">🔒</span>
             </div>
+            <h3 class="fw-bold">Bank-Grade Security</h3>
+            <p class="opacity-75">Your data is encrypted with AES-256 standards. We prioritize your privacy above all.</p>
         </div>
     </div>
     
     <div class="col animate__animated animate__fadeInUp animate__delay-3s">
-        <div class="card h-100 shadow-sm border-0 bg-white">
-            <div class="card-body text-center p-4">
-                <div class="display-4 text-warning mb-3">⚡</div>
-                <h3 class="fs-2">Instant Balance</h3>
-                <p>Real-time updates on your total balance. Add an expense, and see the math happen instantly.</p>
+        <div class="card h-100 feature-card border-0 p-4">
+            <div class="mb-3 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px; background: var(--feature-icon-bg);">
+                <span class="fs-2">⚡</span>
+            </div>
+            <h3 class="fw-bold">Real-Time Sync</h3>
+            <p class="opacity-75">Add a transaction and see your balance update instantly. No delays, no confusion.</p>
+        </div>
+    </div>
+</div>
+
+<div class="py-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold display-6">Trusted by Smart Spenders 🌟</h2>
+        <p class="lead text-muted">Join thousands who are saving more every month.</p>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card testimonial-card h-100 p-4">
+                <div class="d-flex align-items-center mb-3">
+                    <img src="https://ui-avatars.com/api/?name=Rohan+Das&background=random" class="rounded-circle me-3" width="50">
+                    <div>
+                        <h6 class="fw-bold mb-0">Rohan Das</h6>
+                        <small class="text-warning">⭐⭐⭐⭐⭐</small>
+                    </div>
+                </div>
+                <p class="fst-italic opacity-75">"This app changed how I save money. The charts are super easy to understand!"</p>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card testimonial-card h-100 p-4">
+                <div class="d-flex align-items-center mb-3">
+                    <img src="https://ui-avatars.com/api/?name=Priya+Sharma&background=random" class="rounded-circle me-3" width="50">
+                    <div>
+                        <h6 class="fw-bold mb-0">Priya Sharma</h6>
+                        <small class="text-warning">⭐⭐⭐⭐⭐</small>
+                    </div>
+                </div>
+                <p class="fst-italic opacity-75">"I love the dark mode! It's the best finance tracker I have used in India."</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card testimonial-card h-100 p-4">
+                <div class="d-flex align-items-center mb-3">
+                    <img src="https://ui-avatars.com/api/?name=Amit+Verma&background=random" class="rounded-circle me-3" width="50">
+                    <div>
+                        <h6 class="fw-bold mb-0">Amit Verma</h6>
+                        <small class="text-warning">⭐⭐⭐⭐⭐</small>
+                    </div>
+                </div>
+                <p class="fst-italic opacity-75">"Finally, I know where my salary disappears. Highly recommended!"</p>
             </div>
         </div>
     </div>
 </div>
+
+<div class="my-5 p-5 rounded-4 text-center text-white animate__animated animate__fadeInUp" 
+     style="background: linear-gradient(to right, #6a11cb, #2575fc); box-shadow: 0 20px 50px rgba(37, 117, 252, 0.3);">
+    <h2 class="fw-bold mb-3">Ready to Take Control? 🚀</h2>
+    <p class="fs-5 mb-4 opacity-75">Join for free and start tracking your wealth today.</p>
+    <a href="{{ url_for('register') }}" class="btn btn-light btn-lg rounded-pill px-5 fw-bold text-primary shadow">
+        Create Free Account
+    </a>
+</div>
+
+<script>
+    const textElement = document.getElementById('typewriter');
+    const texts = ["Track Expenses.", "Analyze Income.", "Build Wealth.", "Save Smartly."];
+    let count = 0;
+    let index = 0;
+    let currentText = "";
+    let letter = "";
+
+    (function type() {
+        if (count === texts.length) { count = 0; }
+        currentText = texts[count];
+        letter = currentText.slice(0, ++index);
+        
+        textElement.textContent = letter;
+        if (letter.length === currentText.length) {
+            count++;
+            index = 0;
+            setTimeout(type, 2000); // Wait before next word
+        } else {
+            setTimeout(type, 100); // Typing speed
+        }
+    })();
+</script>
+
 {% endblock %}

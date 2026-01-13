@@ -1,26 +1,145 @@
 {% extends "layout.html" %}
 
 {% block content %}
-<div class="row justify-content-center mt-5"> <div class="col-md-6 col-lg-4">
-        <div class="card shadow animate__animated animate__fadeInDown">
-            <div class="card-header bg-primary text-white text-center py-3">
-                <h4 class="mb-0 fw-bold">Login 🔐</h4>
-            </div>
-            <div class="card-body p-4">
+
+<style>
+    /* --- LIGHT MODE (Daylight / Clean) --- */
+    :root {
+        --login-card-bg: rgba(255, 255, 255, 0.65); /* More transparent */
+        --login-text: #2c3e50;
+        --icon-color: rgba(0, 0, 0, 0.08); /* Dark icons for contrast */
+        --input-bg: rgba(255, 255, 255, 0.9);
+        --input-border: #e9ecef;
+        --card-border: 1px solid rgba(255, 255, 255, 0.8);
+        --card-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        --btn-glow: none;
+    }
+
+    /* --- DARK MODE (Cyberpunk / Vault) --- */
+    [data-bs-theme="dark"] {
+        --login-card-bg: rgba(15, 23, 42, 0.75); /* Deep Blue/Black Glass */
+        --login-text: #e2e8f0;
+        --icon-color: rgba(255, 255, 255, 0.15); /* Glowing White icons */
+        --input-bg: rgba(0, 0, 0, 0.4); /* Dark inputs */
+        --input-border: #334155;
+        --card-border: 1px solid rgba(56, 189, 248, 0.3); /* Neon Blue Border */
+        --card-shadow: 0 0 25px rgba(56, 189, 248, 0.15); /* Blue Glow */
+        --btn-glow: 0 0 15px rgba(14, 165, 233, 0.4); /* Button Glow */
+    }
+
+    /* Background Animation Container */
+    .area { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+    
+    /* Floating Icons */
+    .circles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; margin: 0; padding: 0; }
+    .circles li { position: absolute; display: block; list-style: none; width: 20px; height: 20px; color: var(--icon-color); font-size: 40px; animation: floatUp 20s linear infinite; bottom: -150px; transition: color 0.5s ease; }
+
+    /* Icon Customization */
+    .circles li:nth-child(1) { left: 25%; font-size: 80px; animation-delay: 0s; } 
+    .circles li:nth-child(2) { left: 10%; font-size: 30px; animation-delay: 2s; animation-duration: 12s; } 
+    .circles li:nth-child(3) { left: 70%; font-size: 50px; animation-delay: 4s; } 
+    .circles li:nth-child(4) { left: 40%; font-size: 60px; animation-delay: 0s; animation-duration: 18s; } 
+    .circles li:nth-child(5) { left: 65%; font-size: 30px; animation-delay: 0s; } 
+    .circles li:nth-child(6) { left: 75%; font-size: 90px; animation-delay: 3s; } 
+    .circles li:nth-child(7) { left: 35%; font-size: 100px; animation-delay: 7s; } 
+    .circles li:nth-child(8) { left: 50%; font-size: 25px; animation-delay: 15s; animation-duration: 45s; } 
+    .circles li:nth-child(9) { left: 20%; font-size: 40px; animation-delay: 2s; animation-duration: 35s; } 
+    .circles li:nth-child(10){ left: 85%; font-size: 120px; animation-delay: 0s; animation-duration: 11s; } 
+
+    @keyframes floatUp {
+        0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(-1000px) rotate(360deg); opacity: 0; }
+    }
+
+    /* THE CARD (Glassmorphism) */
+    .login-card {
+        background: var(--login-card-bg);
+        backdrop-filter: blur(20px); /* Strong Blur */
+        -webkit-backdrop-filter: blur(20px);
+        border: var(--card-border);
+        box-shadow: var(--card-shadow);
+        color: var(--login-text);
+        border-radius: 24px;
+        transition: all 0.5s ease;
+    }
+
+    /* Inputs */
+    .form-control {
+        background: var(--input-bg) !important;
+        border: 1px solid var(--input-border);
+        color: var(--login-text) !important;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    .form-control:focus {
+        border-color: #0ea5e9; /* Blue focus */
+        box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1);
+    }
+    .input-group-text {
+        background: var(--input-bg);
+        border: 1px solid var(--input-border);
+        border-right: none;
+        color: var(--login-text);
+    }
+    
+    /* Button */
+    .btn-login {
+        box-shadow: var(--btn-glow);
+        transition: transform 0.2s;
+    }
+    .btn-login:hover {
+        transform: scale(1.02);
+    }
+</style>
+
+<div class="area">
+    <ul class="circles">
+        <li>🔒</li><li>🔑</li><li>🛡️</li><li>🔓</li><li>👤</li><li>🔒</li><li>🔑</li><li>🛡️</li><li>✅</li><li>🔒</li>
+    </ul>
+</div>
+
+<div class="row justify-content-center mt-5"> 
+    <div class="col-md-5 col-lg-4">
+        
+        <div class="card login-card animate__animated animate__zoomIn">
+            <div class="card-body p-5">
+                
+                <div class="text-center mb-4">
+                    <div class="display-3 mb-2">🔐</div>
+                    <h3 class="fw-bold">Secure Login</h3>
+                    <p class="small opacity-75">Access your financial vault</p>
+                </div>
+
                 <form method="POST">
-                    <div class="mb-3">
-                        <label class="form-label text-muted">Email Address</label>
-                        <input type="email" name="email" class="form-control form-control-lg" placeholder="name@example.com" required>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-uppercase opacity-75" style="letter-spacing: 1px;">Email</label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text px-3"><i class="opacity-50">📧</i></span>
+                            <input type="email" name="email" class="form-control ps-1" placeholder="name@example.com" required>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label text-muted">Password</label>
-                        <input type="password" name="password" class="form-control form-control-lg" placeholder="********" required>
+
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-uppercase opacity-75" style="letter-spacing: 1px;">Password</label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text px-3"><i class="opacity-50">🔑</i></span>
+                            <input type="password" name="password" class="form-control ps-1" placeholder="••••••••" required>
+                        </div>
                     </div>
-                    <button type="submit" class="btn btn-primary w-100 btn-lg mt-2">Login to Account</button>
+
+                    <div class="d-grid mt-5">
+                        <button type="submit" class="btn btn-primary btn-lg fw-bold btn-login py-3 rounded-pill">
+                            Unlock Dashboard 🚀
+                        </button>
+                    </div>
                 </form>
-            </div>
-            <div class="card-footer text-center py-3">
-                <small class="text-muted">Don't have an account? <a href="{{ url_for('register') }}" class="text-primary fw-bold text-decoration-none">Sign Up</a></small>
+
+                <div class="text-center mt-4 pt-3 border-top border-secondary border-opacity-10">
+                    <small class="opacity-75">New here? 
+                        <a href="{{ url_for('register') }}" class="text-primary fw-bold text-decoration-none">Create Account</a>
+                    </small>
+                </div>
+
             </div>
         </div>
     </div>
