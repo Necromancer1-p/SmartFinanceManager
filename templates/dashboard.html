@@ -3,12 +3,33 @@
 {% block content %}
 
 <style>
-    /* Stop the "Lava Lamp" animation from layout.html */
+    /* Define Variables for Light vs Dark Mode */
+    :root {
+        /* Light Mode: Purple Gradient & White Cards */
+        --dash-bg: linear-gradient(to left, #8f94fb, #4e54c8);
+        --dash-card-bg: rgba(255, 255, 255, 0.9);
+        --dash-text: #212529; /* Dark Text */
+    }
+
+    [data-bs-theme="dark"] {
+        /* Dark Mode: Deep Space Gradient & Dark Cards */
+        --dash-bg: linear-gradient(to left, #0f2027, #203a43, #2c5364); 
+        --dash-card-bg: rgba(33, 37, 41, 0.85); /* Dark Grey Translucent */
+        --dash-text: #f8f9fa; /* White Text */
+    }
+
+    /* Apply the Background Variable */
     body {
-        animation: none !important; 
-        background: #4e54c8;  /* Fallback */
-        background: -webkit-linear-gradient(to left, #8f94fb, #4e54c8);  
-        background: linear-gradient(to left, #8f94fb, #4e54c8); 
+        animation: none !important; /* Stop Layout Animation */
+        background: var(--dash-bg) !important; 
+        transition: background 0.5s ease;
+    }
+
+    /* Apply the Card Variable */
+    .card {
+        background: var(--dash-card-bg) !important;
+        color: var(--dash-text);
+        border: none;
     }
 
     /* Background Container */
@@ -18,7 +39,7 @@
         left: 0;
         width: 100%;
         height: 100%;
-        z-index: -1; /* Send to back */
+        z-index: -1; 
     }
 
     /* The Floating Figures (Circles) */
@@ -39,10 +60,10 @@
         list-style: none;
         width: 20px;
         height: 20px;
-        background: rgba(255, 255, 255, 0.2); /* Semi-transparent white */
+        background: rgba(255, 255, 255, 0.2); /* Semi-transparent white stars */
         animation: animate 25s linear infinite;
-        bottom: -150px; /* Start below screen */
-        border-radius: 50%; /* Make them circles */
+        bottom: -150px; 
+        border-radius: 50%;
     }
 
     /* Individual Shape Sizes & Speeds */
@@ -57,37 +78,19 @@
     .circles li:nth-child(9) { left: 20%; width: 15px; height: 15px; animation-delay: 2s; animation-duration: 35s; }
     .circles li:nth-child(10){ left: 85%; width: 150px; height: 150px; animation-delay: 0s; animation-duration: 11s; }
 
-    /* The Movement Animation */
     @keyframes animate {
-        0% {
-            transform: translateY(0) rotate(0deg);
-            opacity: 1;
-            border-radius: 0;
-        }
-        100% {
-            transform: translateY(-1000px) rotate(720deg);
-            opacity: 0;
-            border-radius: 50%;
-        }
+        0% { transform: translateY(0) rotate(0deg); opacity: 1; border-radius: 0; }
+        100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; border-radius: 50%; }
     }
 </style>
 
 <div class="area">
     <ul class="circles">
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
-        <li></li>
+        <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
     </ul>
 </div>
 
-<div class="card shadow-sm mb-4 animate__animated animate__fadeInDown" style="background: rgba(255,255,255,0.9);">
+<div class="card shadow-sm mb-4 animate__animated animate__fadeInDown">
     <div class="card-body">
         <h2 class="card-title">Welcome back, {{ name }}! 👋</h2>
         
@@ -111,8 +114,8 @@
 
 <div class="row animate__animated animate__fadeInUp">
     <div class="col-md-6">
-        <div class="card shadow-sm mb-4" style="background: rgba(255,255,255,0.9);">
-            <div class="card-header bg-white">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-transparent border-0">
                 <h5 class="mb-0">Expense Breakdown</h5>
             </div>
             <div class="card-body">
@@ -124,8 +127,8 @@
     </div>
 
     <div class="col-md-6">
-        <div class="card shadow-sm mb-4" style="background: rgba(255,255,255,0.9);">
-            <div class="card-header bg-white">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-transparent border-0">
                 <h5 class="mb-0">Income vs Expense</h5>
             </div>
             <div class="card-body">
@@ -137,8 +140,8 @@
     </div>
 </div>
 
-<div class="card shadow-sm animate__animated animate__fadeInUp animate__delay-1s" style="background: rgba(255,255,255,0.9);">
-    <div class="card-header bg-white">
+<div class="card shadow-sm animate__animated animate__fadeInUp animate__delay-1s">
+    <div class="card-header bg-transparent border-0">
         <h5 class="mb-0">Recent Transactions</h5>
     </div>
     <div class="card-body">
