@@ -4,6 +4,9 @@ from models import User, Transaction
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import LoginManager, login_user, login_required, logout_user, current_user
 from datetime import datetime
+import csv
+import io
+from flask import make_response
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'parth_secret_key'
@@ -223,6 +226,35 @@ def edit_transaction(id):
 
     # 4. Show the form with existing data
     return render_template('edit_transaction.html', transaction=transaction)
+
+@app.route('/export')
+@login_required
+def export_data():
+    # 1. Fetch ALL transactions for the current user
+    transactions = Transaction.query.filter_by(user_id=current_user.id).order_by(Transaction.date_posted.desc()).all()
+
+    # 2. Create the CSV Data in memory
+    si = io.StringIO()
+    cw = csv.writer(si)
+    
+    # Write the Header row
+    cw.writerow(['Date', 'Category', 'Type', 'Amount'])
+
+    # Write the Data rows
+    for t in transactions:
+        cw.writerow([
+            t.date_posted.strftime('%Y-%m-%d'),
+            t.category,
+            t.type,
+            t.amount
+        ])
+
+    # 3. Create a Response object that acts like a file
+    output = make_response(si.getvalue())
+    output.headers["Content-Disposition"] = "attachment; filename=my_finance_report.csv"
+    output.headers["Content-type"] = "text/csv"
+    
+    return output
 
 @app.route('/logout')
 @login_required

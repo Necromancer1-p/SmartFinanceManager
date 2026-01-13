@@ -29,7 +29,13 @@
                 </div>
                 <p class="text-muted">Here is an overview of your finances.</p>
                 <div class="d-grid gap-2 d-md-block">
-                    <a href="{{ url_for('add_transaction') }}" class="btn btn-primary">+ Add New Transaction</a>
+                    <a href="{{ url_for('add_transaction') }}" class="btn btn-primary shadow-sm">
+                        + Add New Transaction
+                    </a>
+                    
+                    <a href="{{ url_for('export_data') }}" class="btn btn-success shadow-sm">
+                        📥 Download Excel/CSV
+                    </a>
                 </div>
             </div>
         </div>
@@ -170,68 +176,100 @@
     </div>
 
     <script>
-        // Grab the data sent from Flask
+        // 1. Grab the data sent from Flask
         const labels = JSON.parse('{{ labels | tojson | safe }}');
         const data = JSON.parse('{{ values | tojson | safe }}');
-
-        const ctx = document.getElementById('expenseChart').getContext('2d');
-        const myChart = new Chart(ctx, {
-            type: 'doughnut', // You can change this to 'pie' or 'bar' later!
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Expense Amount (₹)',
-                    data: data,
-                    backgroundColor: [
-                        '#FF6384', // Red
-                        '#36A2EB', // Blue
-                        '#FFCE56', // Yellow
-                        '#4BC0C0', // Teal
-                        '#9966FF', // Purple
-                        '#FF9F40'  // Orange
-                    ],
-                    hoverOffset: 4
-                }]
-            }
-        });
-
         const income = JSON.parse('{{ total_income | tojson | safe }}');
         const expense = JSON.parse('{{ total_expense | tojson | safe }}');
 
-        const ctx2 = document.getElementById('comparisonChart').getContext('2d');
-        const comparisonChart = new Chart(ctx2, {
-            type: 'bar', // Bar chart type
-            data: {
-                labels: ['Income', 'Expense'],
-                datasets: [{
-                    label: 'Amount (₹)',
-                    data: [income, expense],
-                    backgroundColor: [
-                        '#2ecc71', // Green for Income
-                        '#e74c3c'  // Red for Expense
-                    ],
-                    borderColor: [
-                        '#27ae60',
-                        '#c0392b'
-                    ],
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: {
-                        beginAtZero: true
-                    }
+        // 2. Define Chart Objects (so we can update them later)
+        let expenseChart;
+        let comparisonChart;
+
+        // 3. Function to Draw Charts (handles colors)
+        function drawCharts(textColor, gridColor) {
+            // If charts exist, destroy them before redrawing (to avoid glitches)
+            if (expenseChart) expenseChart.destroy();
+            if (comparisonChart) comparisonChart.destroy();
+
+            // -- Expense Pie Chart --
+            const ctx = document.getElementById('expenseChart').getContext('2d');
+            expenseChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Expense Amount (₹)',
+                        data: data,
+                        backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'],
+                        hoverOffset: 4,
+                        borderColor: gridColor, // Border matches theme
+                        borderWidth: 1
+                    }]
                 },
-                plugins: {
-                    legend: {
-                        display: false // Hide label because the colors explain it
+                options: {
+                    plugins: {
+                        legend: {
+                            labels: { color: textColor } // Smart Text Color
+                        }
                     }
                 }
+            });
+
+            // -- Income vs Expense Bar Chart --
+            const ctx2 = document.getElementById('comparisonChart').getContext('2d');
+            comparisonChart = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: ['Income', 'Expense'],
+                    datasets: [{
+                        label: 'Amount (₹)',
+                        data: [income, expense],
+                        backgroundColor: ['#2ecc71', '#e74c3c'],
+                        borderColor: ['#27ae60', '#c0392b'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { color: textColor }, // Smart Axis Text
+                            grid: { color: gridColor }   // Smart Grid Lines
+                        },
+                        x: {
+                            ticks: { color: textColor }, // Smart Axis Text
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // 4. Function to Check Theme & Update Charts
+        function updateChartTheme() {
+            const theme = document.documentElement.getAttribute('data-bs-theme');
+            
+            if (theme === 'dark') {
+                drawCharts('#ffffff', 'rgba(255, 255, 255, 0.1)'); // White Text, Light Grid
+            } else {
+                drawCharts('#333333', 'rgba(0, 0, 0, 0.1)'); // Dark Text, Dark Grid
             }
-        });
+        }
+
+        // 5. Watch for Theme Changes (The Magic Part 🪄)
+        // This listens to the <html> tag. When class/attribute changes, it updates charts!
+        const observer = new MutationObserver(updateChartTheme);
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] });
+
+        // 6. Initial Call (Draw charts immediately)
+        updateChartTheme();
+
     </script>
 
 </body>
