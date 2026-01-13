@@ -6,9 +6,8 @@ class User(db.Model, UserMixin): # adding UserMixin is good practice for login l
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(20), unique=True, nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
-    # ADD THIS LINE BELOW 👇
+    image_file = db.Column(db.String(20), nullable=False, default='default.jpg')
     password = db.Column(db.String(60), nullable=False) 
-    # ---------------------
     transactions = db.relationship('Transaction', backref='author', lazy=True)
 
 class Transaction(db.Model):

@@ -7,6 +7,9 @@ from datetime import datetime
 import csv
 import io
 from flask import make_response
+import secrets
+import os
+from PIL import Image # This is from the Pillow library we installed
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'parth_secret_key'
@@ -136,28 +139,82 @@ def dashboard():
                            total_income=total_income,  
                            total_expense=total_expense)
 
+# --- Helper Function to Save Image ---
+def save_picture(form_picture):
+    # 1. Generate a random name (to prevent filename collisions)
+    random_hex = secrets.token_hex(8)
+    _, f_ext = os.path.splitext(form_picture.filename)
+    picture_fn = random_hex + f_ext
+    
+    # 2. Set the path where it will be saved
+    # Make sure to create a folder named 'static/profile_pics' manually or let python handle paths
+    picture_path = os.path.join(app.root_path, 'static/profile_pics', picture_fn)
+
+    # 3. Resize image (Optional, but good for speed)
+    output_size = (150, 150)
+    i = Image.open(form_picture)
+    i.thumbnail(output_size)
+    
+    # 4. Save it
+    i.save(picture_path)
+
+    return picture_fn
+
 @app.route('/profile', methods=['GET', 'POST'])
 @login_required
 def profile():
     if request.method == 'POST':
-        # 1. Get new data from form
+        # 1. Get data from form
         new_username = request.form.get('username')
         new_email = request.form.get('email')
+        new_password = request.form.get('password')
+        
+        # 2. Check for Profile Picture Upload (NEW LOGIC) 📸
+        if 'profile_pic' in request.files:
+            file = request.files['profile_pic']
+            if file.filename != '':
+                picture_file = save_picture(file)
+                current_user.image_file = picture_file # Save filename to DB
 
-        # 2. Update the current user object
+        # 3. Update basic info
         current_user.username = new_username
         current_user.email = new_email
 
-        # 3. Try to save (Handle error if username/email is taken)
+        # 4. Update Password (if provided)
+        if new_password:
+            hashed_password = generate_password_hash(new_password, method='pbkdf2:sha256')
+            current_user.password = hashed_password
+
+        # 5. Save changes
         try:
             db.session.commit()
             flash('Profile updated successfully!', 'success')
             return redirect(url_for('profile'))
         except:
-            db.session.rollback() # Cancel the changes if error
+            db.session.rollback()
             flash('Error! That username or email is already taken.', 'danger')
 
-    return render_template('profile.html', user=current_user)
+    # Stats Calculation
+    user_transactions = Transaction.query.filter_by(user_id=current_user.id).all()
+    total_tx = len(user_transactions)
+    total_income = sum(t.amount for t in user_transactions if t.type == 'Income')
+    total_expense = sum(t.amount for t in user_transactions if t.type == 'Expense')
+    balance = total_income - total_expense
+
+    # Determine Image URL (Custom or Default)
+    # If image_file is 'default.jpg', we can still use the UI Avatars API as a fallback if the file doesn't exist,
+    # or just rely on the static file logic. 
+    # Let's keep your logic flexible in the HTML.
+    
+    image_file = url_for('static', filename='profile_pics/' + current_user.image_file)
+
+    return render_template('profile.html', 
+                           user=current_user, 
+                           image_file=image_file, # Pass this to HTML
+                           total_tx=total_tx, 
+                           total_income=total_income, 
+                           total_expense=total_expense, 
+                           balance=balance)
 
 @app.route('/add', methods=['GET', 'POST'])
 @login_required
