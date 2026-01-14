@@ -120,9 +120,7 @@ def dashboard():
 
     expense_data = {}
     trend_data = {}
-# Inside dashboard() function in app.py
-    
-    trend_data = {} 
+ 
     
     for t in all_transactions: 
         if t.type == 'Expense':
@@ -147,9 +145,9 @@ def dashboard():
                 print(f"Skipping bad date for transaction {t.id}: {e}")
                 continue
 
-    # 2. For Line Chart (Date) 
-    date_str = t.date_posted.strftime('%Y-%m-%d')
-    trend_data[date_str] = trend_data.get(date_str, 0) + t.amount            
+    # # 2. For Line Chart (Date) 
+    # date_str = t.date_posted.strftime('%Y-%m-%d')
+    # trend_data[date_str] = trend_data.get(date_str, 0) + t.amount            
     
     labels = list(expense_data.keys())
     values = list(expense_data.values())
@@ -177,16 +175,22 @@ def save_picture(form_picture):
     _, f_ext = os.path.splitext(form_picture.filename)
     picture_fn = random_hex + f_ext
     
-    # 2. Set the path where it will be saved
-    # Make sure to create a folder named 'static/profile_pics' manually or let python handle paths
-    picture_path = os.path.join(app.root_path, 'static/profile_pics', picture_fn)
+    # 2. Define the folder path
+    folder_path = os.path.join(app.root_path, 'static', 'profile_pics')
 
-    # 3. Resize image (Optional, but good for speed)
+    #  Create the folder if it doesn't exist 
+    if not os.path.exists(folder_path):
+        os.makedirs(folder_path)
+
+    # 3. Set the full path where image will be saved
+    picture_path = os.path.join(folder_path, picture_fn)
+
+    # 4. Resize image (Optional, but good for speed)
     output_size = (150, 150)
     i = Image.open(form_picture)
     i.thumbnail(output_size)
     
-    # 4. Save it
+    # 5. Save it
     i.save(picture_path)
 
     return picture_fn
