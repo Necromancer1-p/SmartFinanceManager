@@ -10,6 +10,9 @@ from flask import make_response
 import secrets
 from PIL import Image # This is from the Pillow library we installed
 from forms import RegistrationForm, LoginForm
+from sqlalchemy import func
+from xhtml2pdf import pisa
+from io import BytesIO
 import os
 from dotenv import load_dotenv # Import this
 
@@ -92,87 +95,74 @@ def dashboard():
     page = request.args.get('page', 1, type=int)
     per_page = 10 
 
-    # 2. Base Query
-    sql_query = Transaction.query.filter_by(user_id=current_user.id)
+    # 2. Build the Base Query (Filters apply to everything)
+    # We use this 'base_query' object to build other queries
+    base_query = Transaction.query.filter_by(user_id=current_user.id)
 
-    # 3. Apply Search Filter
+    # 3. Apply Search Filters
     if query:
-        sql_query = sql_query.filter(
+        base_query = base_query.filter(
             (Transaction.category.contains(query)) | 
             (Transaction.type.contains(query))
         )
 
     if start_date_str:
-        # Convert string '2025-01-01' to datetime object
         start_date = datetime.strptime(start_date_str, '%Y-%m-%d')
-        sql_query = sql_query.filter(Transaction.date_posted >= start_date)
+        base_query = base_query.filter(Transaction.date_posted >= start_date)
 
     if end_date_str:
-        # Convert string to datetime object
         end_date = datetime.strptime(end_date_str, '%Y-%m-%d')
-        # We add '23:59:59' logic indirectly or just use date, 
-        # but simple comparison works for now.
-        sql_query = sql_query.filter(Transaction.date_posted <= end_date)    
+        base_query = base_query.filter(Transaction.date_posted <= end_date)    
     
-    # QUERY 1: Get ALL transactions for the Chart & Balance (No limit!)
-    all_transactions = sql_query.order_by(Transaction.date_posted.desc()).all()
+    # --- PERFORMANCE OPTIMIZATION START ---
+    
+    # 4. Calculate Totals using SQL (Fast!) ⚡
+    # Instead of looping in Python, we ask the DB for the SUM directly.
+    
+    # Calculate Total Income
+    total_income = base_query.filter_by(type='Income')\
+        .with_entities(func.sum(Transaction.amount)).scalar() or 0
 
-    # QUERY 2: Get ONLY 10 transactions for the Table
-    pagination = sql_query.order_by(Transaction.date_posted.desc()).paginate(page=page, per_page=per_page)
+    # Calculate Total Expense
+    total_expense = base_query.filter_by(type='Expense')\
+        .with_entities(func.sum(Transaction.amount)).scalar() or 0
 
-
-    # 4. Calculate Balance & Charts using 'all_transactions' (NOT pagination)
-    total_income = sum(t.amount for t in all_transactions if t.type == 'Income')
-    total_expense = sum(t.amount for t in all_transactions if t.type == 'Expense')
     balance = total_income - total_expense
 
-    expense_data = {}
-    trend_data = {}
- 
+    # 5. Get Data for Pie Chart (Group by Category) 🥧
+    # SQL: SELECT category, SUM(amount) FROM transaction WHERE type='Expense' GROUP BY category
+    expense_groups = base_query.filter_by(type='Expense')\
+        .with_entities(Transaction.category, func.sum(Transaction.amount))\
+        .group_by(Transaction.category).all()
     
-    for t in all_transactions: 
-        if t.type == 'Expense':
-            # 1. Existing Pie Chart Logic
-            if t.category in expense_data:
-                expense_data[t.category] += t.amount
-            else:
-                expense_data[t.category] = t.amount
-            
-            # 2. ROBUST Line Chart Logic (Fixes the 500 Error)
-            try:
-                if isinstance(t.date_posted, str):
-                    # If it's a string (e.g., '2026-01-14'), just use it directly!
-                    # But we take only first 10 chars just in case it has time info
-                    date_str = t.date_posted[:10] 
-                else:
-                    # If it's a proper datetime object, format it
-                    date_str = t.date_posted.strftime('%Y-%m-%d')
-                
-                trend_data[date_str] = trend_data.get(date_str, 0) + t.amount
-            except Exception as e:
-                print(f"Skipping bad date for transaction {t.id}: {e}")
-                continue
+    labels = [row[0] for row in expense_groups]
+    values = [row[1] for row in expense_groups]
 
-    # # 2. For Line Chart (Date) 
-    # date_str = t.date_posted.strftime('%Y-%m-%d')
-    # trend_data[date_str] = trend_data.get(date_str, 0) + t.amount            
-    
-    labels = list(expense_data.keys())
-    values = list(expense_data.values())
+    # 6. Get Data for Trend Chart (Group by Date) 📈
+    # SQL: SELECT DATE(date_posted), SUM(amount) ... GROUP BY DATE(date_posted)
+    # Note: func.date() works for SQLite.
+    trend_groups = base_query.filter_by(type='Expense')\
+        .with_entities(func.date(Transaction.date_posted), func.sum(Transaction.amount))\
+        .group_by(func.date(Transaction.date_posted))\
+        .order_by(func.date(Transaction.date_posted)).all()
 
-    # Prepare Data for Line Chart (Sort by Date: Oldest -> Newest) 
-    sorted_trend_dates = sorted(trend_data.keys())
-    trend_values = [trend_data[d] for d in sorted_trend_dates]
+    trend_labels = [row[0] for row in trend_groups]
+    trend_values = [row[1] for row in trend_groups]
     
-    # 5. Send data to HTML
+    # --- PERFORMANCE OPTIMIZATION END ---
+
+    # 7. Get Pagination for the Table
+    pagination = base_query.order_by(Transaction.date_posted.desc())\
+        .paginate(page=page, per_page=per_page)
+
     return render_template('dashboard.html', 
                            name=current_user.username, 
-                           transactions=pagination, # Send the 10 rows for the table
-                           balance=balance,         # Send the correct balance
-                           labels=labels,           # Send the correct chart data
+                           transactions=pagination, 
+                           balance=balance,         
+                           labels=labels,           
                            values=values,
-                           trend_labels=sorted_trend_dates, # <--- PASS TO HTML
-                           trend_values=trend_values,       # <--- PASS TO HTML
+                           trend_labels=trend_labels, 
+                           trend_values=trend_values,
                            total_income=total_income,  
                            total_expense=total_expense)
 
@@ -264,7 +254,7 @@ def profile():
 def add_transaction():
     if request.method == 'POST':
         amount = request.form.get('amount')
-        category = request.form.get('category')
+        category = request.form.get('category').strip().title()
         type = request.form.get('type')
         date_str = request.form.get('date') # 1. Get the date string
 
@@ -325,7 +315,7 @@ def edit_transaction(id):
     # 3. Process the Edit Form
     if request.method == 'POST':
         transaction.amount = request.form.get('amount')
-        transaction.category = request.form.get('category')
+        transaction.category = request.form.get('category').strip().title()
         transaction.type = request.form.get('type')
 
         db.session.commit()
@@ -363,6 +353,43 @@ def export_data():
     output.headers["Content-type"] = "text/csv"
     
     return output
+
+# Add imports at the top
+from xhtml2pdf import pisa
+from io import BytesIO
+
+@app.route('/export_pdf')
+@login_required
+def export_pdf():
+    # 1. Get ALL transactions
+    transactions = Transaction.query.filter_by(user_id=current_user.id)\
+        .order_by(Transaction.date_posted.desc()).all()
+    
+    # 2. Calculate Balance for the report
+    income = sum(t.amount for t in transactions if t.type == 'Income')
+    expense = sum(t.amount for t in transactions if t.type == 'Expense')
+    balance = income - expense
+
+    # 3. Render HTML
+    html = render_template('pdf_report.html', 
+                           transactions=transactions, 
+                           balance=balance,
+                           name=current_user.username,
+                           date=datetime.now().strftime('%Y-%m-%d'))
+    
+    # 4. Convert HTML to PDF
+    pdf_file = BytesIO()
+    pisa_status = pisa.CreatePDF(BytesIO(html.encode('utf-8')), dest=pdf_file)
+
+    if pisa_status.err:
+        return "Error creating PDF", 500
+
+    # 5. Return PDF as response
+    response = make_response(pdf_file.getvalue())
+    response.headers['Content-Type'] = 'application/pdf'
+    response.headers['Content-Disposition'] = 'attachment; filename=finance_report.pdf'
+    return response
+
 
 @app.route('/logout')
 @login_required
