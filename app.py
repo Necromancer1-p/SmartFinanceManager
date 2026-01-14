@@ -1,4 +1,5 @@
-from flask import Flask, render_template, request, redirect, url_for, flash
+from flask import Flask, render_template, request, redirect, url_for, flash,jsonify,make_response
+from flask_cors import CORS
 from extensions import db
 from models import User, Transaction
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -6,7 +7,6 @@ from flask_login import LoginManager, login_user, login_required, logout_user, c
 from datetime import datetime
 import csv
 import io
-from flask import make_response
 import secrets
 from PIL import Image # This is from the Pillow library we installed
 from forms import RegistrationForm, LoginForm
@@ -19,6 +19,9 @@ from dotenv import load_dotenv # Import this
 load_dotenv() # Load the variables from .env file
 
 app = Flask(__name__)
+# Allow React (running on localhost:5173) to talk to us. 
+# supports_credentials=True is CRITICAL for login cookies to work!
+CORS(app, origins=["http://localhost:5173"], supports_credentials=True)
 
 # Change this line to use the environment variable
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') 
@@ -43,46 +46,46 @@ def load_user(user_id):
     return User.query.get(int(user_id))
 
 # --- Routes ---
-@app.route('/')
-def home():
-    return render_template('home.html')
 
-@app.route('/register', methods=['GET', 'POST'])
+@app.route('/register', methods=['POST']) # API only needs POST usually
 def register():
-    form = RegistrationForm()
-    if form.validate_on_submit(): # This handles the POST and Validation automatically!
-        # Check if user exists
-        user_exists = User.query.filter_by(email=form.email.data).first()
-        if user_exists:
-            flash('Email already registered! Try logging in.', 'danger')
-            return redirect(url_for('register'))
+    data = request.get_json() # <--- Get data sent by React
+    
+    username = data.get('username')
+    email = data.get('email')
+    password = data.get('password')
 
-        hashed_password = generate_password_hash(form.password.data, method='pbkdf2:sha256')
-        new_user = User(username=form.username.data, email=form.email.data, password=hashed_password)
-        
-        try:
-            db.session.add(new_user)
-            db.session.commit()
-            flash('Account created successfully! Please Login.', 'success')
-            return redirect(url_for('login'))
-        except:
-            flash('Error creating account.', 'danger')
-            
-    return render_template('register.html', form=form)
+    if User.query.filter_by(email=email).first():
+        return jsonify({"message": "Email already registered!", "status": "error"}), 400
 
-@app.route('/login', methods=['GET', 'POST'])
+    hashed_password = generate_password_hash(password, method='pbkdf2:sha256')
+    new_user = User(username=username, email=email, password=hashed_password)
+
+    try:
+        db.session.add(new_user)
+        db.session.commit()
+        return jsonify({"message": "Account created! Please login.", "status": "success"}), 201
+    except:
+        return jsonify({"message": "Error creating account.", "status": "error"}), 500
+
+
+@app.route('/login', methods=['POST'])
 def login():
-    form = LoginForm()
-    if form.validate_on_submit():
-        user = User.query.filter_by(email=form.email.data).first()
-        if user and check_password_hash(user.password, form.password.data):
-            login_user(user)
-            flash('Login Successful! Welcome back.', 'success')
-            return redirect(url_for('dashboard')) 
-        else:
-            flash('Login failed. Check email and password.', 'danger')
-            
-    return render_template('login.html', form=form)
+    data = request.get_json()
+    email = data.get('email')
+    password = data.get('password')
+
+    user = User.query.filter_by(email=email).first()
+
+    if user and check_password_hash(user.password, password):
+        login_user(user) # This sets the cookie session
+        return jsonify({
+            "message": "Login Successful!",
+            "status": "success",
+            "user": {"username": user.username, "email": user.email}
+        }), 200
+    else:
+        return jsonify({"message": "Login Failed. Check credentials.", "status": "error"}), 401
 
 
 @app.route('/dashboard')
@@ -152,19 +155,38 @@ def dashboard():
     # --- PERFORMANCE OPTIMIZATION END ---
 
     # 7. Get Pagination for the Table
-    pagination = base_query.order_by(Transaction.date_posted.desc())\
-        .paginate(page=page, per_page=per_page)
+    pagination = base_query.order_by(Transaction.date_posted.desc()).paginate(page=page, per_page=per_page)
 
-    return render_template('dashboard.html', 
-                           name=current_user.username, 
-                           transactions=pagination, 
-                           balance=balance,         
-                           labels=labels,           
-                           values=values,
-                           trend_labels=trend_labels, 
-                           trend_values=trend_values,
-                           total_income=total_income,  
-                           total_expense=total_expense)
+    return jsonify({
+        "username": current_user.username,
+        "balance": balance,
+        "total_income": total_income,
+        "total_expense": total_expense,
+        
+        # Chart Data
+        "expense_chart": {
+            "labels": labels,
+            "values": values
+        },
+        "trend_chart": {
+            "labels": trend_labels,
+            "values": trend_values
+        },
+
+        # Transaction List (Convert objects to dictionaries)
+        "transactions": [{
+            "id": t.id,
+            "amount": t.amount,
+            "category": t.category,
+            "type": t.type,
+            "date": t.date_posted.strftime('%Y-%m-%d')
+        } for t in pagination.items],
+        
+        "pagination": {
+            "current_page": pagination.page,
+            "total_pages": pagination.pages
+        }
+    })
 
 # --- Helper Function to Save Image ---
 def save_picture(form_picture):
@@ -196,134 +218,129 @@ def save_picture(form_picture):
 @app.route('/profile', methods=['GET', 'POST'])
 @login_required
 def profile():
+    # Case 1: Fetch Profile Stats (GET)
+    if request.method == 'GET':
+        user_transactions = Transaction.query.filter_by(user_id=current_user.id).all()
+        total_income = sum(t.amount for t in user_transactions if t.type == 'Income')
+        total_expense = sum(t.amount for t in user_transactions if t.type == 'Expense')
+        balance = total_income - total_expense
+        
+        image_file = url_for('static', filename='profile_pics/' + current_user.image_file)
+
+        return jsonify({
+            "username": current_user.username,
+            "email": current_user.email,
+            "image_file": image_file, # URL to the image
+            "stats": {
+                "total_tx": len(user_transactions),
+                "total_income": total_income,
+                "total_expense": total_expense,
+                "balance": balance
+            }
+        })
+
+    # Case 2: Update Profile (POST)
     if request.method == 'POST':
-        # 1. Get data from form
+        # NOTE: React must send data as 'FormData', not JSON, for file uploads to work here.
         new_username = request.form.get('username')
         new_email = request.form.get('email')
-        new_password = request.form.get('password')
         
-        # 2. Check for Profile Picture Upload (NEW LOGIC) 📸
         if 'profile_pic' in request.files:
             file = request.files['profile_pic']
             if file.filename != '':
                 picture_file = save_picture(file)
-                current_user.image_file = picture_file # Save filename to DB
+                current_user.image_file = picture_file
 
-        # 3. Update basic info
         current_user.username = new_username
         current_user.email = new_email
 
-        # 4. Update Password (if provided)
-        if new_password:
-            hashed_password = generate_password_hash(new_password, method='pbkdf2:sha256')
+        if request.form.get('password'):
+            hashed_password = generate_password_hash(request.form.get('password'), method='pbkdf2:sha256')
             current_user.password = hashed_password
 
-        # 5. Save changes
         try:
             db.session.commit()
-            flash('Profile updated successfully!', 'success')
-            return redirect(url_for('profile'))
+            return jsonify({"message": "Profile Updated!", "status": "success"}), 200
         except:
             db.session.rollback()
-            flash('Error! That username or email is already taken.', 'danger')
+            return jsonify({"message": "Username or Email already taken.", "status": "error"}), 400
 
-    # Stats Calculation
-    user_transactions = Transaction.query.filter_by(user_id=current_user.id).all()
-    total_tx = len(user_transactions)
-    total_income = sum(t.amount for t in user_transactions if t.type == 'Income')
-    total_expense = sum(t.amount for t in user_transactions if t.type == 'Expense')
-    balance = total_income - total_expense
-
-    # Determine Image URL (Custom or Default)
-    # If image_file is 'default.jpg', we can still use the UI Avatars API as a fallback if the file doesn't exist,
-    # or just rely on the static file logic. 
-    # Let's keep your logic flexible in the HTML.
-    
-    image_file = url_for('static', filename='profile_pics/' + current_user.image_file)
-
-    return render_template('profile.html', 
-                           user=current_user, 
-                           image_file=image_file, # Pass this to HTML
-                           total_tx=total_tx, 
-                           total_income=total_income, 
-                           total_expense=total_expense, 
-                           balance=balance)
-
-@app.route('/add', methods=['GET', 'POST'])
+@app.route('/add', methods=['POST'])
 @login_required
 def add_transaction():
-    if request.method == 'POST':
-        amount = request.form.get('amount')
-        category = request.form.get('category').strip().title()
-        type = request.form.get('type')
-        date_str = request.form.get('date') # 1. Get the date string
+    try:
+        data = request.get_json() # Get data from React
+        
+        amount = data.get('amount')
+        category = data.get('category').strip().title()
+        type = data.get('type')
+        date_str = data.get('date')
 
-        # 2. Convert to Python Date object
         if date_str:
             date_posted = datetime.strptime(date_str, '%Y-%m-%d')
         else:
             date_posted = datetime.utcnow()
 
-        # Create the transaction object
         new_transaction = Transaction(
             amount=amount, 
             category=category, 
             type=type, 
-            date_posted=date_posted, # <--- Save the CONVERTED date here
+            date_posted=date_posted, 
             author=current_user
         )
 
-        # Save to DB
         db.session.add(new_transaction)
         db.session.commit()
         
-        flash('Transaction Added Successfully!', 'success')
-        return redirect(url_for('dashboard'))
-
-    return render_template('add_transaction.html')
+        return jsonify({"message": "Transaction Added!", "status": "success"}), 201
+    except Exception as e:
+        return jsonify({"message": f"Error: {str(e)}", "status": "error"}), 500
 
 
 @app.route('/delete/<int:id>', methods=['POST'])
 @login_required
 def delete_transaction(id):
-    # 1. Get the transaction by ID (or show 404 error if not found)
     transaction = Transaction.query.get_or_404(id)
     
-    # 2. Security Check: Ensure the user actually owns this transaction!
     if transaction.author != current_user:
-        flash('You cannot delete someone else\'s transaction!', 'danger')
-        return redirect(url_for('dashboard'))
+        return jsonify({"message": "Unauthorized action", "status": "error"}), 403
 
-    # 3. Delete it
     db.session.delete(transaction)
     db.session.commit()
     
-    flash('Transaction Deleted!', 'info')
-    return redirect(url_for('dashboard'))
+    return jsonify({"message": "Transaction Deleted!", "status": "success"}), 200
 
 @app.route('/edit/<int:id>', methods=['GET', 'POST'])
 @login_required
 def edit_transaction(id):
-    # 1. Fetch the transaction
     transaction = Transaction.query.get_or_404(id)
 
-    # 2. Security Check (Ensure user owns it)
     if transaction.author != current_user:
-        flash('You cannot edit this transaction!', 'danger')
-        return redirect(url_for('dashboard'))
+        return jsonify({"message": "Unauthorized", "status": "error"}), 403
 
-    # 3. Process the Edit Form
+    # Case 1: React is asking for the old data (GET)
+    if request.method == 'GET':
+        return jsonify({
+            "id": transaction.id,
+            "amount": transaction.amount,
+            "category": transaction.category,
+            "type": transaction.type,
+            "date": transaction.date_posted.strftime('%Y-%m-%d')
+        })
+
+    # Case 2: React is sending updates (POST)
     if request.method == 'POST':
-        transaction.amount = request.form.get('amount')
-        transaction.category = request.form.get('category').strip().title()
-        transaction.type = request.form.get('type')
+        data = request.get_json()
+        
+        transaction.amount = data.get('amount')
+        transaction.category = data.get('category').strip().title()
+        transaction.type = data.get('type')
+        # Optional: Allow date update too if you want
+        if data.get('date'):
+             transaction.date_posted = datetime.strptime(data.get('date'), '%Y-%m-%d')
 
         db.session.commit()
-        flash('Transaction Updated Successfully!', 'success')
-        return redirect(url_for('dashboard'))
-
-    # 4. Show the form with existing data
-    return render_template('edit_transaction.html', transaction=transaction)
+        return jsonify({"message": "Transaction Updated!", "status": "success"}), 200
 
 @app.route('/export')
 @login_required
@@ -404,11 +421,11 @@ def export_pdf():
     response.headers['Content-Disposition'] = 'attachment; filename=finance_report.pdf'
     return response
 
-@app.route('/logout')
+@app.route('/logout', methods=['POST']) # Changed to POST for security
 @login_required
 def logout():
     logout_user()
-    return redirect(url_for('login'))
+    return jsonify({"message": "Logged out successfully", "status": "success"})
 
 # --- Main Execution Block ---
 if __name__ == '__main__':
