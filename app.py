@@ -358,6 +358,7 @@ def export_data():
 from xhtml2pdf import pisa
 from io import BytesIO
 
+
 @app.route('/export_pdf')
 @login_required
 def export_pdf():
@@ -365,14 +366,27 @@ def export_pdf():
     transactions = Transaction.query.filter_by(user_id=current_user.id)\
         .order_by(Transaction.date_posted.desc()).all()
     
-    # 2. Calculate Balance for the report
+    # --- FIX: Helper Class to Clean Data ---
+    class PDFTransaction:
+        def __init__(self, t):
+            self.date_posted = t.date_posted
+            self.type = t.type
+            self.amount = t.amount
+            # This magic line removes Emojis (keeps only English text)
+            self.category = t.category.encode('ascii', 'ignore').decode('ascii')
+
+    # Convert original transactions to "Clean" transactions
+    clean_transactions = [PDFTransaction(t) for t in transactions]
+    # ---------------------------------------
+
+    # 2. Calculate Balance
     income = sum(t.amount for t in transactions if t.type == 'Income')
     expense = sum(t.amount for t in transactions if t.type == 'Expense')
     balance = income - expense
 
-    # 3. Render HTML
+    # 3. Render HTML (Pass the CLEAN list now)
     html = render_template('pdf_report.html', 
-                           transactions=transactions, 
+                           transactions=clean_transactions, 
                            balance=balance,
                            name=current_user.username,
                            date=datetime.now().strftime('%Y-%m-%d'))
@@ -384,12 +398,11 @@ def export_pdf():
     if pisa_status.err:
         return "Error creating PDF", 500
 
-    # 5. Return PDF as response
+    # 5. Return PDF
     response = make_response(pdf_file.getvalue())
     response.headers['Content-Type'] = 'application/pdf'
     response.headers['Content-Disposition'] = 'attachment; filename=finance_report.pdf'
     return response
-
 
 @app.route('/logout')
 @login_required
