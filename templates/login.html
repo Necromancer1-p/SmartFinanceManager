@@ -3,11 +3,11 @@
 {% block content %}
 
 <style>
-    /* --- LIGHT MODE (Daylight / Clean) --- */
+    /* --- KEEPING YOUR ORIGINAL STYLES --- */
     :root {
-        --login-card-bg: rgba(255, 255, 255, 0.65); /* More transparent */
+        --login-card-bg: rgba(255, 255, 255, 0.65);
         --login-text: #2c3e50;
-        --icon-color: rgba(0, 0, 0, 0.08); /* Dark icons for contrast */
+        --icon-color: rgba(0, 0, 0, 0.08);
         --input-bg: rgba(255, 255, 255, 0.9);
         --input-border: #e9ecef;
         --card-border: 1px solid rgba(255, 255, 255, 0.8);
@@ -15,26 +15,22 @@
         --btn-glow: none;
     }
 
-    /* --- DARK MODE (Cyberpunk / Vault) --- */
     [data-bs-theme="dark"] {
-        --login-card-bg: rgba(15, 23, 42, 0.75); /* Deep Blue/Black Glass */
+        --login-card-bg: rgba(15, 23, 42, 0.75);
         --login-text: #e2e8f0;
-        --icon-color: rgba(255, 255, 255, 0.15); /* Glowing White icons */
-        --input-bg: rgba(0, 0, 0, 0.4); /* Dark inputs */
+        --icon-color: rgba(255, 255, 255, 0.15);
+        --input-bg: rgba(0, 0, 0, 0.4);
         --input-border: #334155;
-        --card-border: 1px solid rgba(56, 189, 248, 0.3); /* Neon Blue Border */
-        --card-shadow: 0 0 25px rgba(56, 189, 248, 0.15); /* Blue Glow */
-        --btn-glow: 0 0 15px rgba(14, 165, 233, 0.4); /* Button Glow */
+        --card-border: 1px solid rgba(56, 189, 248, 0.3);
+        --card-shadow: 0 0 25px rgba(56, 189, 248, 0.15);
+        --btn-glow: 0 0 15px rgba(14, 165, 233, 0.4);
     }
 
-    /* Background Animation Container */
     .area { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
     
-    /* Floating Icons */
     .circles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; margin: 0; padding: 0; }
     .circles li { position: absolute; display: block; list-style: none; width: 20px; height: 20px; color: var(--icon-color); font-size: 40px; animation: floatUp 20s linear infinite; bottom: -150px; transition: color 0.5s ease; }
 
-    /* Icon Customization */
     .circles li:nth-child(1) { left: 25%; font-size: 80px; animation-delay: 0s; } 
     .circles li:nth-child(2) { left: 10%; font-size: 30px; animation-delay: 2s; animation-duration: 12s; } 
     .circles li:nth-child(3) { left: 70%; font-size: 50px; animation-delay: 4s; } 
@@ -51,10 +47,9 @@
         100% { transform: translateY(-1000px) rotate(360deg); opacity: 0; }
     }
 
-    /* THE CARD (Glassmorphism) */
     .login-card {
         background: var(--login-card-bg);
-        backdrop-filter: blur(20px); /* Strong Blur */
+        backdrop-filter: blur(20px);
         -webkit-backdrop-filter: blur(20px);
         border: var(--card-border);
         box-shadow: var(--card-shadow);
@@ -63,7 +58,6 @@
         transition: all 0.5s ease;
     }
 
-    /* Inputs */
     .form-control {
         background: var(--input-bg) !important;
         border: 1px solid var(--input-border);
@@ -72,7 +66,7 @@
         transition: all 0.3s ease;
     }
     .form-control:focus {
-        border-color: #0ea5e9; /* Blue focus */
+        border-color: #0ea5e9;
         box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1);
     }
     .input-group-text {
@@ -82,7 +76,6 @@
         color: var(--login-text);
     }
     
-    /* Button */
     .btn-login {
         box-shadow: var(--btn-glow);
         transition: transform 0.2s;
@@ -111,26 +104,32 @@
                 </div>
 
                 <form method="POST">
-                    <div class="mb-4">
+                    {{ form.hidden_tag() }} <div class="mb-4">
                         <label class="form-label small fw-bold text-uppercase opacity-75" style="letter-spacing: 1px;">Email</label>
                         <div class="input-group input-group-lg">
                             <span class="input-group-text px-3"><i class="opacity-50">📧</i></span>
-                            <input type="email" name="email" class="form-control ps-1" placeholder="name@example.com" required>
+                            
+                            {{ form.email(class="form-control ps-1", placeholder="name@example.com") }}
                         </div>
+                        {% for error in form.email.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
                     </div>
 
                     <div class="mb-4">
                         <label class="form-label small fw-bold text-uppercase opacity-75" style="letter-spacing: 1px;">Password</label>
                         <div class="input-group input-group-lg">
                             <span class="input-group-text px-3"><i class="opacity-50">🔑</i></span>
-                            <input type="password" name="password" class="form-control ps-1" placeholder="••••••••" required>
+                            
+                            {{ form.password(class="form-control ps-1", placeholder="••••••••") }}
                         </div>
+                        {% for error in form.password.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
                     </div>
 
                     <div class="d-grid mt-5">
-                        <button type="submit" class="btn btn-primary btn-lg fw-bold btn-login py-3 rounded-pill">
-                            Unlock Dashboard 🚀
-                        </button>
+                        {{ form.submit(class="btn btn-primary btn-lg fw-bold btn-login py-3 rounded-pill", value="Unlock Dashboard 🚀") }}
                     </div>
                 </form>
 

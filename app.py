@@ -8,8 +8,21 @@ import csv
 import io
 from flask import make_response
 import secrets
-import os
 from PIL import Image # This is from the Pillow library we installed
+from forms import RegistrationForm, LoginForm
+import os
+from dotenv import load_dotenv # Import this
+
+load_dotenv() # Load the variables from .env file
+
+app = Flask(__name__)
+
+# Change this line to use the environment variable
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') 
+
+# Fallback just in case .env is missing (optional but safe)
+if not app.config['SECRET_KEY']:
+    app.config['SECRET_KEY'] = 'dev_fallback_key_do_not_use_in_production'
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'parth_secret_key'
@@ -33,45 +46,40 @@ def home():
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
-    if request.method == 'POST':
-        username = request.form.get('username')
-        email = request.form.get('email')
-        password = request.form.get('password')
-
-        user_exists = User.query.filter_by(email=email).first()
+    form = RegistrationForm()
+    if form.validate_on_submit(): # This handles the POST and Validation automatically!
+        # Check if user exists
+        user_exists = User.query.filter_by(email=form.email.data).first()
         if user_exists:
             flash('Email already registered! Try logging in.', 'danger')
             return redirect(url_for('register'))
 
-        hashed_password = generate_password_hash(password, method='pbkdf2:sha256')
-        new_user = User(username=username, email=email, password=hashed_password)
-
+        hashed_password = generate_password_hash(form.password.data, method='pbkdf2:sha256')
+        new_user = User(username=form.username.data, email=form.email.data, password=hashed_password)
+        
         try:
             db.session.add(new_user)
             db.session.commit()
             flash('Account created successfully! Please Login.', 'success')
             return redirect(url_for('login'))
         except:
-            flash('Error creating account. Username might be taken.', 'danger')
-
-    return render_template('register.html')
+            flash('Error creating account.', 'danger')
+            
+    return render_template('register.html', form=form)
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
-    if request.method == 'POST':
-        email = request.form.get('email')
-        password = request.form.get('password')
-
-        user = User.query.filter_by(email=email).first()
-
-        if user and check_password_hash(user.password, password):
+    form = LoginForm()
+    if form.validate_on_submit():
+        user = User.query.filter_by(email=form.email.data).first()
+        if user and check_password_hash(user.password, form.password.data):
             login_user(user)
             flash('Login Successful! Welcome back.', 'success')
             return redirect(url_for('dashboard')) 
         else:
             flash('Login failed. Check email and password.', 'danger')
-
-    return render_template('login.html')
+            
+    return render_template('login.html', form=form)
 
 
 @app.route('/dashboard')
@@ -285,7 +293,7 @@ def add_transaction():
     return render_template('add_transaction.html')
 
 
-@app.route('/delete/<int:id>')
+@app.route('/delete/<int:id>', methods=['POST'])
 @login_required
 def delete_transaction(id):
     # 1. Get the transaction by ID (or show 404 error if not found)
