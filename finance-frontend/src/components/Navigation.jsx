@@ -36,6 +36,7 @@ function Navigation() {
             ) : (
               <>
                 <Nav.Link as={Link} to="/dashboard">Dashboard</Nav.Link>
+                <Nav.Link as={Link} to="/profile">Profile</Nav.Link>
                 <Button variant="outline-light" size="sm" onClick={handleLogout} className="ms-2">
                   Logout
                 </Button>

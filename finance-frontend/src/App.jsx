@@ -4,6 +4,8 @@ import Login from './components/Login';
 import Register from './components/Register';
 import Dashboard from './components/Dashboard';
 import AddTransaction from './components/AddTransaction';
+import EditTransaction from './components/EditTransaction'; 
+import Profile from './components/Profile';
 
 function App() {
   return (
@@ -15,6 +17,8 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/add" element={<AddTransaction />} />
+          <Route path="/edit/:id" element={<EditTransaction />} />
+          <Route path="/profile" element={<Profile />} />
         </Routes>
       </div>
     </Router>
