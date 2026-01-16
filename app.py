@@ -104,14 +104,31 @@ def login():
 def dashboard():
     page = request.args.get('page', 1, type=int)
     per_page = 10 
+    
+    # 1. Start with base query for current user
     base_query = Transaction.query.filter_by(user_id=current_user.id)
     
-    # Calculate Totals
+    # 2. Apply Filters (This is the logic you were missing!)
+    search_query = request.args.get('q')
+    start_date = request.args.get('start_date')
+    end_date = request.args.get('end_date')
+
+    if search_query:
+        # ilike allows case-insensitive search (e.g., "food" finds "Food")
+        base_query = base_query.filter(Transaction.category.ilike(f'%{search_query}%'))
+    
+    if start_date:
+        base_query = base_query.filter(Transaction.date_posted >= datetime.strptime(start_date, '%Y-%m-%d'))
+        
+    if end_date:
+        base_query = base_query.filter(Transaction.date_posted <= datetime.strptime(end_date, '%Y-%m-%d'))
+
+    # 3. Calculate Totals (on the filtered data)
     total_income = base_query.filter_by(type='Income').with_entities(func.sum(Transaction.amount)).scalar() or 0
     total_expense = base_query.filter_by(type='Expense').with_entities(func.sum(Transaction.amount)).scalar() or 0
     balance = total_income - total_expense
 
-    # Chart Data
+    # 4. Chart Data
     expense_groups = base_query.filter_by(type='Expense').with_entities(Transaction.category, func.sum(Transaction.amount)).group_by(Transaction.category).all()
     labels = [row[0] for row in expense_groups]
     values = [row[1] for row in expense_groups]
@@ -120,7 +137,7 @@ def dashboard():
     trend_labels = [row[0] for row in trend_groups]
     trend_values = [row[1] for row in trend_groups]
 
-    # Pagination
+    # 5. Pagination
     pagination = base_query.order_by(Transaction.date_posted.desc()).paginate(page=page, per_page=per_page)
 
     return jsonify({
