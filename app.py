@@ -149,12 +149,12 @@ def dashboard():
 
     return jsonify({
         "username": current_user.username,
-        "balance": balance,
-        "total_income": total_income,
-        "total_expense": total_expense,
+        "balance": float(balance),
+        "total_income": float(total_income),
+        "total_expense": float(total_expense),
         "transactions": [{
             "id": t.id,
-            "amount": t.amount,
+            "amount": float(t.amount),
             "category": t.category,
             "type": t.type,
             "date": t.date_posted.strftime('%Y-%m-%d')
@@ -217,7 +217,7 @@ def edit_transaction(id):
     if request.method == 'GET':
         return jsonify({
             "id": transaction.id,
-            "amount": transaction.amount,
+            "amount": float(transaction.amount),
             "category": transaction.category,
             "type": transaction.type,
             "date": transaction.date_posted.strftime('%Y-%m-%d')
@@ -251,9 +251,9 @@ def profile():
             "image_file": image_file,
             "stats": {
                 "total_tx": len(user_transactions),
-                "total_income": total_income,
-                "total_expense": total_expense,
-                "balance": balance
+                "total_income": float(total_income),
+                "total_expense": float(total_expense),
+                "balance": float(balance)
             }
         })
 

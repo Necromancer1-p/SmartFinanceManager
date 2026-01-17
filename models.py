@@ -12,7 +12,8 @@ class User(db.Model, UserMixin): # adding UserMixin is good practice for login l
 
 class Transaction(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    amount = db.Column(db.Float, nullable=False)
+    # (10, 2) means total 10 digits, allowing 2 decimal places (like 99999999.99)
+    amount = db.Column(db.Numeric(10, 2), nullable=False)
     category = db.Column(db.String(50), nullable=False) # e.g., Food, Travel
     type = db.Column(db.String(10), nullable=False)     # 'Income' or 'Expense'
     date_posted = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
