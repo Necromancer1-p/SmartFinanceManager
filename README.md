@@ -2,8 +2,6 @@
 
 > A full-stack personal finance tracker built with **Flask** and **React**. Track expenses, visualize trends, and master your money.
 
-![Project Banner](https://via.placeholder.com/1000x300?text=Smart+Finance+Manager+Dashboard)
-*(Add a screenshot of your dashboard here later)*
 
 ## 🚀 About The Project
 
@@ -104,15 +102,6 @@ Follow these steps to run the project locally on your machine.
 
 ---
 
-## 📸 Screenshots
-
-| Login Page | Dashboard |
-|:---:|:---:|
-| ![Login](https://via.placeholder.com/400x300?text=Login+Page) | ![Dashboard](https://via.placeholder.com/400x300?text=Dashboard+View) |
-
-*(You can upload your screenshots to the repo and link them here)*
-
----
 
 ## 🤝 Contributing
 
@@ -130,6 +119,3 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 ---
 
-<p align="center">
-  Made with ❤️ by <a href="https://github.com/your-username">Your Name</a>
-</p>
