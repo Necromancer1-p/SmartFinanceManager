@@ -19,16 +19,17 @@ function Navigation() {
     setTheme(prev => prev === 'light' ? 'dark' : 'light');
   };
 
-  const handleLogout = async () => {
+const handleLogout = async () => {
     try {
       await axios.post('http://localhost:5000/logout', {}, { withCredentials: true });
-      localStorage.removeItem('username');
-      navigate('/');
     } catch (err) {
-      console.log("Logout Error", err);
+      console.log("Logout Error (Session likely expired), clearing local storage anyway.");
     }
+    // ✅ Always run these lines, even if error occurs
+    localStorage.removeItem('username');
+    navigate('/login'); 
   };
-
+  
   return (
     <Navbar variant="dark" expand="lg" className="navbar-custom sticky-top">
       <Container>
@@ -65,6 +66,7 @@ function Navigation() {
               </>
             ) : (
               <>
+
                 <Nav.Link as={Link} to="/dashboard">Dashboard</Nav.Link>
                 <Nav.Link as={Link} to="/profile">Profile</Nav.Link>
                 <Button variant="outline-light" size="sm" onClick={handleLogout} className="ms-2">

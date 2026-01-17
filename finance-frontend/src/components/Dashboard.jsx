@@ -32,12 +32,7 @@ function Dashboard() {
   const fetchData = async (pageNum = 1) => {
     try {
       const res = await axios.get(`http://localhost:5000/dashboard`, {
-        params: { 
-            page: pageNum, 
-            q: query, 
-            start_date: startDate, 
-            end_date: endDate 
-        },
+        params: { page: pageNum, q: query, start_date: startDate, end_date: endDate },
         withCredentials: true 
       });
       setData(res.data);
@@ -45,7 +40,8 @@ function Dashboard() {
     } catch (err) {
       console.error("Error fetching dashboard:", err);
       if (err.response && err.response.status === 401) {
-        navigate('/'); 
+        localStorage.removeItem('username'); // Clear bad data
+        navigate('/login'); // ✅ Redirect to Login, not Home
       }
     }
   };
