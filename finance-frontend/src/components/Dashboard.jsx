@@ -73,6 +73,26 @@ function Dashboard() {
     }
   };
 
+  const handleExportExcel = async () => {
+    try {
+      const res = await axios.get('http://localhost:5000/export_excel', {
+        withCredentials: true,
+        responseType: 'blob', // Important for file download
+      });
+      
+      // Create a link to download the file
+      const url = window.URL.createObjectURL(new Blob([res.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'finance_data.csv'); // File name
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (err) {
+      alert("Error downloading Excel file");
+    }
+  };
+
   // 4. Watch for Theme Changes (Dark/Light)
   useEffect(() => {
     const updateTheme = () => {
@@ -170,7 +190,15 @@ function Dashboard() {
               </div>
               <div className="d-flex flex-column gap-2">
                   <Link to="/add" className="btn btn-primary btn-lg shadow fw-bold">+ Add Transaction</Link>
-                  <button className="btn btn-danger shadow" onClick={handleExportPDF}>📄 Download PDF</button>
+                  
+                  {/* ✅ NEW EXCEL BUTTON */}
+                  <button className="btn btn-success shadow fw-bold" onClick={handleExportExcel}>
+                      📥 Download Excel
+                  </button>
+                  
+                  <button className="btn btn-danger shadow fw-bold" onClick={handleExportPDF}>
+                      📄 Download PDF
+                  </button>
               </div>
           </div>
         </div>

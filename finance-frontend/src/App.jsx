@@ -19,16 +19,11 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           
-          {/* ✅ FIX 1: Remove the <div className="container"> wrapper from Dashboard */}
-          {/* Dashboard now handles its own full-screen layout */}
+          {/* ✅ FULL SCREEN PAGES (No Container Wrapper) */}
           <Route path="/dashboard" element={<Dashboard />} />
-          
-          {/* ✅ FIX 2: Do the same for Profile (since we added a container inside Profile.jsx too) */}
+          <Route path="/add" element={<AddTransaction />} />      {/* Updated */}
+          <Route path="/edit/:id" element={<EditTransaction />} /> {/* Updated */}
           <Route path="/profile" element={<Profile />} />
-
-          {/* Keep these wrapped because we haven't styled them yet */}
-          <Route path="/add" element={<div className="container mt-4"><AddTransaction /></div>} />
-          <Route path="/edit/:id" element={<div className="container mt-4"><EditTransaction /></div>} />
         </Routes>
       </div>
     </Router>

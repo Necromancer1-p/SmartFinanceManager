@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, Link } from 'react-router-dom';
 
 function EditTransaction() {
-  const { id } = useParams(); // Get the ID from the URL (e.g., /edit/5)
+  const { id } = useParams();
   const navigate = useNavigate();
   
   const [formData, setFormData] = useState({
@@ -13,7 +13,6 @@ function EditTransaction() {
     date: ''
   });
 
-  // 1. Fetch Old Data on Load
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -31,7 +30,6 @@ function EditTransaction() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // 2. Submit Updates
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -44,45 +42,78 @@ function EditTransaction() {
   };
 
   return (
-    <div className="row justify-content-center">
-      <div className="col-md-6">
-        <div className="card shadow p-4">
-          <h3 className="mb-4">✏️ Edit Transaction</h3>
-          
-          <form onSubmit={handleSubmit}>
-            <div className="mb-3 text-center">
-              <div className="btn-group" role="group">
-                <input type="radio" className="btn-check" name="type" id="expense" 
-                  value="Expense" checked={formData.type === 'Expense'} onChange={handleChange} />
-                <label className="btn btn-outline-danger" htmlFor="expense">📉 Expense</label>
+    <div className="dashboard-wrapper">
+      {/* Background Animation */}
+      <div className="dashboard-area">
+        <ul className="dashboard-circles">
+            <li></li><li></li><li></li><li></li><li></li>
+            <li></li><li></li><li></li><li></li><li></li>
+        </ul>
+      </div>
 
-                <input type="radio" className="btn-check" name="type" id="income" 
-                  value="Income" checked={formData.type === 'Income'} onChange={handleChange} />
-                <label className="btn btn-outline-success" htmlFor="income">📈 Income</label>
+      <div className="container pt-5" style={{ position: 'relative', zIndex: 2 }}>
+        <div className="row justify-content-center">
+          <div className="col-md-6 col-lg-5">
+            
+            {/* Glass Card */}
+            <div className="card dashboard-card shadow-lg p-4 animate__animated animate__fadeInDown">
+              <div className="text-center mb-4">
+                  <h2 className="fw-bold">✏️ Edit Transaction</h2>
+                  <p className="opacity-75">Update details</p>
               </div>
-            </div>
 
-            <div className="mb-3">
-              <label>Date</label>
-              <input type="date" name="date" className="form-control" 
-                value={formData.date} onChange={handleChange} required />
-            </div>
+              <form onSubmit={handleSubmit}>
+                <div className="mb-4 text-center">
+                  <div className="btn-group w-100" role="group">
+                    <input type="radio" className="btn-check" name="type" id="expense" 
+                      value="Expense" checked={formData.type === 'Expense'} onChange={handleChange} />
+                    <label className="btn btn-outline-danger btn-lg" htmlFor="expense">📉 Expense</label>
 
-            <div className="mb-3">
-              <label>Category</label>
-              <input type="text" name="category" className="form-control" 
-                value={formData.category} onChange={handleChange} required />
-            </div>
+                    <input type="radio" className="btn-check" name="type" id="income" 
+                      value="Income" checked={formData.type === 'Income'} onChange={handleChange} />
+                    <label className="btn btn-outline-success btn-lg" htmlFor="income">📈 Income</label>
+                  </div>
+                </div>
 
-            <div className="mb-3">
-              <label>Amount (₹)</label>
-              <input type="number" step="0.01" name="amount" className="form-control" 
-                value={formData.amount} onChange={handleChange} required />
-            </div>
+                <div className="mb-3">
+                  <label className="fw-bold small opacity-75">DATE</label>
+                  <input type="date" name="date" className="form-control form-control-lg" 
+                    value={formData.date} onChange={handleChange} required />
+                </div>
 
-            <button type="submit" className="btn btn-warning w-100">Update Transaction</button>
-            <button type="button" className="btn btn-secondary w-100 mt-2" onClick={() => navigate('/dashboard')}>Cancel</button>
-          </form>
+                <div className="mb-3">
+                  <label className="fw-bold small opacity-75">CATEGORY</label>
+                  <input type="text" name="category" list="categoryOptions" className="form-control form-control-lg" 
+                    value={formData.category} onChange={handleChange} required />
+                   <datalist id="categoryOptions">
+                    <option value="Food 🍔" />
+                    <option value="Travel 🚕" />
+                    <option value="Groceries 🥦" />
+                    <option value="Rent 🏠" />
+                    <option value="Salary 💰" />
+                    <option value="UPI Transfer 📱" />
+                    <option value="Entertainment 🎬" />
+                  </datalist>
+                </div>
+
+                <div className="mb-4">
+                  <label className="fw-bold small opacity-75">AMOUNT (₹)</label>
+                  <div className="input-group input-group-lg">
+                    <span className="input-group-text">₹</span>
+                    <input type="number" step="0.01" name="amount" className="form-control" 
+                      value={formData.amount} onChange={handleChange} required />
+                  </div>
+                </div>
+
+                <div className="d-grid gap-2">
+                  <button type="submit" className="btn btn-warning btn-lg shadow rounded-pill fw-bold text-white">
+                    Update Transaction 🔄
+                  </button>
+                  <Link to="/dashboard" className="btn btn-light text-muted mt-2">Cancel</Link>
+                </div>
+              </form>
+            </div>
+          </div>
         </div>
       </div>
     </div>

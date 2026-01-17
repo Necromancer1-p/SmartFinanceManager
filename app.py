@@ -10,6 +10,8 @@ import secrets
 import os
 from PIL import Image
 from xhtml2pdf import pisa  
+import csv
+import io
 from io import BytesIO     
 from dotenv import load_dotenv
 
@@ -313,6 +315,37 @@ def export_pdf():
     response = make_response(pdf_file.getvalue())
     response.headers['Content-Type'] = 'application/pdf'
     response.headers['Content-Disposition'] = 'attachment; filename=finance_report.pdf'
+    return response
+
+@app.route('/export_excel')
+@login_required
+def export_excel():
+    # 1. Fetch user transactions
+    transactions = Transaction.query.filter_by(user_id=current_user.id)\
+        .order_by(Transaction.date_posted.desc()).all()
+
+    # 2. Create a memory buffer for the CSV
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    # 3. Write the Header Row
+    writer.writerow(['Date', 'Category', 'Type', 'Amount'])
+
+    # 4. Write Data Rows
+    for t in transactions:
+        writer.writerow([
+            t.date_posted.strftime('%Y-%m-%d'), 
+            t.category, 
+            t.type, 
+            t.amount
+        ])
+
+    # 5. Prepare the response
+    output.seek(0)
+    response = make_response(output.getvalue())
+    response.headers["Content-Disposition"] = "attachment; filename=finance_data.csv"
+    response.headers["Content-type"] = "text/csv"
+    
     return response
 
 @app.route('/logout', methods=['POST'])
