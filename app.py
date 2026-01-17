@@ -236,8 +236,8 @@ def profile():
         total_expense = sum(t.amount for t in user_transactions if t.type == 'Expense')
         balance = total_income - total_expense
         
-        image_file = url_for('static', filename='profile_pics/' + current_user.image_file)
-
+        image_file = current_user.image_file
+        
         return jsonify({
             "username": current_user.username,
             "email": current_user.email,

@@ -1,13 +1,49 @@
 /* --- Global Reset & Fonts --- */
+:root {
+  /* Light Mode */
+  --body-bg: linear-gradient(-45deg, #fdfbfb, #ebedee, #dceefc, #fdfbfb);
+  --navbar-bg: linear-gradient(to right, #6a11cb 0%, #2575fc 100%); /* That cool purple-blue */
+  --card-hover-shadow: rgba(0,0,0,0.15);
+  --text-color: #212529;
+}
+
+[data-bs-theme="dark"] {
+  /* Dark Mode */
+  --body-bg: linear-gradient(-45deg, #141e30, #243b55, #232526, #141e30);
+  --navbar-bg: linear-gradient(to right, #0f0c29, #302b63, #24243e); 
+  --card-hover-shadow: rgba(255,255,255,0.1);
+  --text-color: #f8f9fa;
+}
+
 body {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   margin: 0;
   padding: 0;
-  /* The Animated Gradient Background */
-  background: linear-gradient(-45deg, #fdfbfb, #ebedee, #dceefc, #fdfbfb);
+  background: var(--body-bg); /* Use the variable! */
   background-size: 400% 400%;
   animation: gradientBG 15s ease infinite;
+  color: var(--text-color);
   min-height: 100vh;
+  transition: background 0.5s ease, color 0.5s ease;
+}
+
+/* --- Navbar Custom Class --- */
+.navbar-custom {
+  background: var(--navbar-bg) !important;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  transition: background 0.5s ease;
+}
+
+/* --- Card Styling --- */
+.card {
+  border: none !important;
+  border-radius: 15px !important;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  /* Removed the hardcoded background so it fits dark mode better if needed */
+}
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px var(--card-hover-shadow) !important;
 }
 
 @keyframes gradientBG {
@@ -23,7 +59,7 @@ body {
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: -1; /* Behind everything */
+  z-index: 0; /* Behind everything */
   pointer-events: none;
 }
 
@@ -67,16 +103,289 @@ body {
   100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; border-radius: 50%; }
 }
 
-/* --- Card Styling --- */
-.card {
-  border: none !important;
-  border-radius: 15px !important;
-  background: rgba(255, 255, 255, 0.9) !important; /* Glass effect */
-  backdrop-filter: blur(10px);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+/* --- HOME PAGE SPECIFIC STYLES --- */
+
+/* Variables for Home Page (Glass Effect) */
+:root {
+  --home-card-bg: rgba(255, 255, 255, 0.8);
+  --feature-icon-bg: rgba(13, 110, 253, 0.1);
+  --accordion-bg: rgba(255, 255, 255, 0.6);
 }
 
-.card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+[data-bs-theme="dark"] {
+  --home-card-bg: rgba(15, 23, 42, 0.6); /* Dark Glass */
+  --feature-icon-bg: rgba(56, 189, 248, 0.15);
+  --accordion-bg: rgba(15, 23, 42, 0.4);
 }
+
+/* Glass Cards (Features & Testimonials) */
+.feature-card, .testimonial-card {
+  background: var(--home-card-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.feature-card:hover, .testimonial-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 20px 40px var(--card-hover-shadow); /* uses global var */
+}
+
+/* Hero Typing Effect Cursor */
+.typing-text::after {
+  content: '|';
+  animation: blink 1s infinite;
+}
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* Gradient Text */
+.gradient-text {
+  background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* FAQ Accordion Styling overrides for React Bootstrap */
+.accordion-item {
+  background: var(--accordion-bg) !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  border-radius: 15px !important;
+  margin-bottom: 15px;
+  overflow: hidden;
+}
+.accordion-button {
+  background: transparent !important;
+  color: var(--text-color) !important; /* uses global var */
+  font-weight: bold;
+  box-shadow: none !important;
+}
+.accordion-button:not(.collapsed) {
+  background: rgba(13, 110, 253, 0.1) !important;
+  color: #0d6efd !important;
+}
+
+/* src/index.css */
+
+/* --- HOME PAGE EXCLUSIVE: FLOATING AURA ORBS --- */
+.home-bg-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 0; /* Behind content */
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px); /* The "Glow" effect */
+  opacity: 0.6;
+  animation: floatOrb infinite alternate ease-in-out;
+}
+
+/* Orb 1: Purple (Top Left) */
+.orb:nth-child(1) {
+  top: -10%;
+  left: -10%;
+  width: 50vw;
+  height: 50vw;
+  background: rgba(106, 17, 203, 0.4);
+  animation-duration: 25s;
+}
+
+/* Orb 2: Blue (Bottom Right) */
+.orb:nth-child(2) {
+  bottom: -10%;
+  right: -10%;
+  width: 50vw;
+  height: 50vw;
+  background: rgba(37, 117, 252, 0.4);
+  animation-duration: 30s;
+  animation-delay: -5s;
+}
+
+/* Orb 3: Cyan/Accent (Center Floating) */
+.orb:nth-child(3) {
+  top: 30%;
+  left: 30%;
+  width: 30vw;
+  height: 30vw;
+  background: rgba(0, 242, 254, 0.3);
+  animation-duration: 20s;
+  animation-delay: -10s;
+}
+
+@keyframes floatOrb {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(50px, -50px) scale(1.1); /* Gentle Drift */
+  }
+}
+
+/* --- LOGIN PAGE SPECIFIC STYLES --- */
+
+/* 1. Login Variables */
+:root {
+  --login-card-bg: rgba(255, 255, 255, 0.65);
+  --login-text: #2c3e50;
+  --icon-color: rgba(0, 0, 0, 0.08);
+  --input-bg: rgba(255, 255, 255, 0.9);
+  --input-border: #e9ecef;
+  --card-border: 1px solid rgba(255, 255, 255, 0.8);
+  --card-shadow: 0 15px 35px rgba(0,0,0,0.1);
+  --btn-glow: none;
+}
+
+[data-bs-theme="dark"] {
+  --login-card-bg: rgba(15, 23, 42, 0.75);
+  --login-text: #e2e8f0;
+  --icon-color: rgba(255, 255, 255, 0.15);
+  --input-bg: rgba(0, 0, 0, 0.4);
+  --input-border: #334155;
+  --card-border: 1px solid rgba(56, 189, 248, 0.3);
+  --card-shadow: 0 0 25px rgba(56, 189, 248, 0.15);
+  --btn-glow: 0 0 15px rgba(14, 165, 233, 0.4);
+}
+
+/* 2. The Glass Card */
+.login-card {
+  background: var(--login-card-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+  color: var(--login-text);
+  border-radius: 24px;
+  transition: all 0.5s ease;
+}
+
+/* 3. Inputs & Buttons */
+.login-input {
+  background: var(--input-bg) !important;
+  border: 1px solid var(--input-border) !important;
+  color: var(--login-text) !important;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+.login-input:focus {
+  border-color: #0ea5e9 !important;
+  box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1) !important;
+}
+.login-input-group-text {
+  background: var(--input-bg) !important;
+  border: 1px solid var(--input-border) !important;
+  border-right: none !important;
+  color: var(--login-text) !important;
+}
+
+.btn-login {
+  box-shadow: var(--btn-glow);
+  transition: transform 0.2s;
+}
+.btn-login:hover {
+  transform: scale(1.02);
+}
+
+/* 4. Floating Emoji Background */
+.login-area {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+}
+.login-circles {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; margin: 0; padding: 0;
+}
+.login-circles li {
+  position: absolute; display: block; list-style: none;
+  width: 20px; height: 20px;
+  color: var(--icon-color); /* Uses the text/icon color, not background */
+  font-size: 40px; 
+  animation: floatUp 20s linear infinite; 
+  bottom: -150px; 
+  transition: color 0.5s ease;
+}
+
+/* Individual Emoji Positions (Copied from original) */
+.login-circles li:nth-child(1) { left: 25%; font-size: 80px; animation-delay: 0s; } 
+.login-circles li:nth-child(2) { left: 10%; font-size: 30px; animation-delay: 2s; animation-duration: 12s; } 
+.login-circles li:nth-child(3) { left: 70%; font-size: 50px; animation-delay: 4s; } 
+.login-circles li:nth-child(4) { left: 40%; font-size: 60px; animation-delay: 0s; animation-duration: 18s; } 
+.login-circles li:nth-child(5) { left: 65%; font-size: 30px; animation-delay: 0s; } 
+.login-circles li:nth-child(6) { left: 75%; font-size: 90px; animation-delay: 3s; } 
+.login-circles li:nth-child(7) { left: 35%; font-size: 100px; animation-delay: 7s; } 
+.login-circles li:nth-child(8) { left: 50%; font-size: 25px; animation-delay: 15s; animation-duration: 45s; } 
+.login-circles li:nth-child(9) { left: 20%; font-size: 40px; animation-delay: 2s; animation-duration: 35s; } 
+.login-circles li:nth-child(10){ left: 85%; font-size: 120px; animation-delay: 0s; animation-duration: 11s; } 
+
+@keyframes floatUp {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(-1000px) rotate(360deg); opacity: 0; }
+}
+
+/* --- PROFILE PAGE SPECIFIC STYLES --- */
+
+/* 1. Profile Variables */
+:root {
+  --prof-bg: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
+  --prof-card-bg: rgba(255, 255, 255, 0.95);
+  --prof-text: #212529;
+  --icon-color: rgba(255, 255, 255, 0.3);
+  --input-bg: #f8f9fa;
+  --input-border: #dee2e6;
+}
+
+[data-bs-theme="dark"] {
+  --prof-bg: linear-gradient(to right, #0f0c29, #302b63, #24243e);
+  --prof-card-bg: rgba(33, 37, 41, 0.9);
+  --prof-text: #f8f9fa;
+  --icon-color: rgba(255, 255, 255, 0.1);
+  --input-bg: #2b3035;
+  --input-border: #495057;
+}
+
+/* 2. Profile Card Styling */
+.profile-card {
+  background: var(--prof-card-bg) !important;
+  color: var(--prof-text);
+  border: none !important;
+  transition: transform 0.3s ease;
+}
+
+/* 3. Form Styling */
+.profile-form-control {
+  background-color: var(--input-bg) !important;
+  border-color: var(--input-border) !important;
+  color: var(--prof-text) !important;
+}
+.profile-form-control:focus {
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+.profile-input-group-text {
+  background-color: var(--input-bg) !important;
+  border-color: var(--input-border) !important;
+  color: var(--prof-text) !important;
+}
+
+/* 4. Background Animation */
+.profile-area { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.profile-icons { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; margin: 0; padding: 0; }
+.profile-icons li { 
+  position: absolute; display: block; list-style: none; 
+  color: var(--icon-color); font-size: 40px; 
+  animation: floatUp 20s linear infinite; bottom: -150px; 
+}
+
+/* Icon Positioning (Same as original) */
+.profile-icons li:nth-child(1) { left: 25%; font-size: 80px; animation-delay: 0s; }
+.profile-icons li:nth-child(2) { left: 10%; font-size: 30px; animation-delay: 2s; animation-duration: 12s; }
+.profile-icons li:nth-child(3) { left: 70%; font-size: 50px; animation-delay: 4s; }
+.profile-icons li:nth-child(4) { left: 40%; font-size: 60px; animation-delay: 0s; animation-duration: 18s; }
+.profile-icons li:nth-child(5) { left: 65%; font-size: 30px; animation-delay: 0s; }
+.profile-icons li:nth-child(6) { left: 75%; font-size: 90px; animation-delay: 3s; }
+.profile-icons li:nth-child(7) { left: 35%; font-size: 100px; animation-delay: 7s; }
+.profile-icons li:nth-child(8) { left: 50%; font-size: 25px; animation-delay: 15s; animation-duration: 45s; }
+.profile-icons li:nth-child(9) { left: 20%; font-size: 40px; animation-delay: 2s; animation-duration: 35s; }
+.profile-icons li:nth-child(10){ left: 85%; font-size: 120px; animation-delay: 0s; animation-duration: 11s; }

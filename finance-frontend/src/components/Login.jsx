@@ -10,23 +10,18 @@ function Login() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setError(''); // Clear previous errors
     try {
-      // 1. Send Login Request
-      // 'withCredentials: true' is CRITICAL for Flask-Login cookies! 🍪
       const res = await axios.post('http://localhost:5000/login', 
         { email, password }, 
         { withCredentials: true } 
       );
 
       if (res.data.status === 'success') {
-        // 2. Save username locally for UI updates
         localStorage.setItem('username', res.data.user.username);
-        
-        // 3. Go to Dashboard
         navigate('/dashboard');
       }
     } catch (err) {
-      // Handle Errors
       if (err.response) {
         setError(err.response.data.message);
       } else {
@@ -36,35 +31,95 @@ function Login() {
   };
 
   return (
-    <div className="row justify-content-center">
-      <div className="col-md-5">
-        <div className="card shadow p-4">
-          <h3 className="text-center mb-4">🔐 Login</h3>
-          
-          {error && <div className="alert alert-danger">{error}</div>}
-          
-          <form onSubmit={handleLogin}>
-            <div className="mb-3">
-              <label>Email</label>
-              <input type="email" className="form-control" 
-                value={email} onChange={(e) => setEmail(e.target.value)} required />
-            </div>
-            
-            <div className="mb-3">
-              <label>Password</label>
-              <input type="password" className="form-control" 
-                value={password} onChange={(e) => setPassword(e.target.value)} required />
-            </div>
+    <>
+      {/* 1. The Floating Emoji Background */}
+      <div className="login-area">
+          <ul className="login-circles">
+              <li>🔒</li><li>🔑</li><li>🛡️</li><li>🔓</li><li>👤</li>
+              <li>🔒</li><li>🔑</li><li>🛡️</li><li>✅</li><li>🔒</li>
+          </ul>
+      </div>
 
-            <button type="submit" className="btn btn-primary w-100">Login</button>
-          </form>
-          
-          <div className="text-center mt-3">
-             <small>New here? <Link to="/register">Create Account</Link></small>
-          </div>
+      <div className="container" style={{ position: 'relative', zIndex: 1 }}>
+        <div className="row justify-content-center align-items-center" style={{ minHeight: '80vh' }}> 
+            <div className="col-md-5 col-lg-4">
+                
+                {/* 2. The Glass Card with Zoom Animation */}
+                <div className="card login-card animate__animated animate__zoomIn">
+                    <div className="card-body p-5">
+                        
+                        <div className="text-center mb-4">
+                            <div className="display-3 mb-2">🔐</div>
+                            <h3 className="fw-bold">Secure Login</h3>
+                            <p className="small opacity-75">Access your financial vault</p>
+                        </div>
+
+                        {error && (
+                            <div className="alert alert-danger text-center p-2 small animate__animated animate__shakeX">
+                                {error}
+                            </div>
+                        )}
+
+                        <form onSubmit={handleLogin}>
+                            <div className="mb-4">
+                                <label className="form-label small fw-bold text-uppercase opacity-75" style={{ letterSpacing: '1px' }}>
+                                    Email
+                                </label>
+                                <div className="input-group input-group-lg">
+                                    <span className="input-group-text login-input-group-text px-3">
+                                        <i className="opacity-50">📧</i>
+                                    </span>
+                                    <input 
+                                        type="email" 
+                                        className="form-control login-input ps-1" 
+                                        placeholder="name@example.com"
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                        required
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="mb-4">
+                                <label className="form-label small fw-bold text-uppercase opacity-75" style={{ letterSpacing: '1px' }}>
+                                    Password
+                                </label>
+                                <div className="input-group input-group-lg">
+                                    <span className="input-group-text login-input-group-text px-3">
+                                        <i className="opacity-50">🔑</i>
+                                    </span>
+                                    <input 
+                                        type="password" 
+                                        className="form-control login-input ps-1" 
+                                        placeholder="••••••••"
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        required
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="d-grid mt-5">
+                                <button type="submit" className="btn btn-primary btn-lg fw-bold btn-login py-3 rounded-pill">
+                                    Unlock Dashboard 🚀
+                                </button>
+                            </div>
+                        </form>
+
+                        <div className="text-center mt-4 pt-3 border-top border-secondary border-opacity-10">
+                            <small className="opacity-75">New here? 
+                                <Link to="/register" className="text-primary fw-bold text-decoration-none ms-1">
+                                    Create Account
+                                </Link>
+                            </small>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
