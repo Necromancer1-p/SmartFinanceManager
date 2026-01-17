@@ -113,7 +113,14 @@ function Dashboard() {
     return () => observer.disconnect();
   }, []);
 
-  if (!data) return <div className="text-center mt-5 text-white"><h3>Loading Dashboard... 🚀</h3></div>;
+  if (!data) return (
+    <div className="d-flex flex-column justify-content-center align-items-center vh-100">
+        <div className="spinner-border text-primary" style={{width: '3rem', height: '3rem'}} role="status">
+            <span className="visually-hidden">Loading...</span>
+        </div>
+        <h4 className="text-white mt-3 fw-bold">Loading Financial Data... 🚀</h4>
+    </div>
+  );
 
   // --- CHART CONFIGS (Now using Dynamic Colors) ---
   const commonOptions = {
