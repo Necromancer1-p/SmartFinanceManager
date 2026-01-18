@@ -1,27 +1,29 @@
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
-import Cropper from 'react-easy-crop'; // Import the library
+import Cropper from 'react-easy-crop'; 
+import config from '../config'; // ✅ Import Config
 
 function Profile() {
   const [user, setUser] = useState({ username: '', email: '', image_file: '' });
   const [stats, setStats] = useState({ total_tx: 0, balance: 0, total_income: 0, total_expense: 0 });
-  const [file, setFile] = useState(null); // The actual file to upload
+  const [file, setFile] = useState(null); 
   const [password, setPassword] = useState('');
   
   // --- CROPPING STATE ---
-  const [imageSrc, setImageSrc] = useState(null); // The raw image user selected
+  const [imageSrc, setImageSrc] = useState(null); 
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
   const [isCropping, setIsCropping] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState(null); // To show the cropped result immediately
+  const [previewUrl, setPreviewUrl] = useState(null); 
 
   // Fetch Data
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const res = await axios.get('http://localhost:5000/profile', { withCredentials: true });
+        // ✅ Use config.API_URL
+        const res = await axios.get(`${config.API_URL}/profile`, { withCredentials: true });
         setUser(res.data);
         setStats(res.data.stats || { total_tx: 0, balance: 0, total_income: 0, total_expense: 0 });
       } catch (err) {
@@ -31,14 +33,13 @@ function Profile() {
     fetchProfile();
   }, []);
 
-  // 1. When user selects a file, read it but DON'T set it yet. Open Cropper.
   const onFileChange = async (e) => {
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
       const reader = new FileReader();
       reader.addEventListener('load', () => {
         setImageSrc(reader.result);
-        setIsCropping(true); // Open Modal
+        setIsCropping(true); 
       });
       reader.readAsDataURL(file);
     }
@@ -48,7 +49,6 @@ function Profile() {
     setCroppedAreaPixels(croppedAreaPixels);
   }, []);
 
-  // 2. Helper to create the cropped image file (Canvas Logic)
   const createCroppedImage = async () => {
     try {
       const image = new Image();
@@ -73,13 +73,12 @@ function Profile() {
         croppedAreaPixels.height
       );
 
-      // Convert canvas to Blob (File)
       canvas.toBlob((blob) => {
         const newFile = new File([blob], "profile_cropped.jpg", { type: "image/jpeg" });
-        setFile(newFile); // Set this as the file to upload
-        setPreviewUrl(URL.createObjectURL(newFile)); // Show preview immediately
-        setIsCropping(false); // Close Modal
-        setImageSrc(null); // Cleanup
+        setFile(newFile); 
+        setPreviewUrl(URL.createObjectURL(newFile)); 
+        setIsCropping(false); 
+        setImageSrc(null); 
       }, 'image/jpeg');
 
     } catch (e) {
@@ -96,30 +95,29 @@ function Profile() {
     if (file) formData.append('profile_pic', file);
 
     try {
-      const res = await axios.post('http://localhost:5000/profile', formData, {
+      // ✅ Use config.API_URL
+      const res = await axios.post(`${config.API_URL}/profile`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
         withCredentials: true
       });
       alert(res.data.message);
-      // Optional: reload to ensure backend is synced, or just keep the preview
-      // window.location.reload(); 
     } catch (err) {
       alert("Error updating profile.");
     }
   };
 
   const getImageUrl = () => {
-    if (previewUrl) return previewUrl; // Show the new crop if available!
+    if (previewUrl) return previewUrl; 
     if (!user.image_file) return "https://ui-avatars.com/api/?name=User&background=ced4da&color=fff";
     if (user.image_file === 'default.jpg') {
       return `https://ui-avatars.com/api/?name=${user.username || 'User'}&background=0D6EFD&color=fff&size=150&font-size=0.4`;
     }
-    return user.image_file.startsWith('http') ? user.image_file : `http://localhost:5000/static/profile_pics/${user.image_file}`;
+    // ✅ Fix: Use config.API_URL for images too
+    return user.image_file.startsWith('http') ? user.image_file : `${config.API_URL}/static/profile_pics/${user.image_file}`;
   };
 
   return (
     <>
-      {/* --- CROPPER MODAL (Custom Overlay) --- */}
       {isCropping && (
         <div style={{
             position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, 
@@ -131,11 +129,11 @@ function Profile() {
                     image={imageSrc}
                     crop={crop}
                     zoom={zoom}
-                    aspect={1} // Force 1:1 Square
+                    aspect={1} 
                     onCropChange={setCrop}
                     onCropComplete={onCropComplete}
                     onZoomChange={setZoom}
-                    cropShape="round" // Show circle guide
+                    cropShape="round" 
                     showGrid={false}
                 />
             </div>
@@ -159,7 +157,6 @@ function Profile() {
         </div>
       )}
 
-      {/* Background Animation */}
       <div className="profile-area">
           <ul className="profile-icons">
               <li>👤</li><li>🔒</li><li>🛡️</li><li>🔑</li><li>⚙️</li>
@@ -174,7 +171,6 @@ function Profile() {
             </h2>
         </div>
 
-        {/* Stats Row */}
         <div className="row mb-4 animate__animated animate__fadeInUp">
             <div className="col-md-3 col-6 mb-3">
                 <div className="card profile-card shadow-sm h-100">
@@ -216,7 +212,6 @@ function Profile() {
             </div>
         </div>
 
-        {/* Main Profile Section */}
         <div className="row animate__animated animate__fadeInUp animate__delay-1s">
             
             <div className="col-md-4 mb-4">
@@ -279,7 +274,7 @@ function Profile() {
                                         className="form-control profile-form-control" 
                                         id="profileUpload"
                                         accept="image/*"
-                                        onChange={onFileChange} /* Changed to custom handler */
+                                        onChange={onFileChange} 
                                     />
                                     <label className="input-group-text profile-input-group-text" htmlFor="profileUpload">
                                         Edit & Upload ✂️

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate, useParams, Link } from 'react-router-dom';
+import config from '../config'; // ✅ Import Config
 
 function EditTransaction() {
   const { id } = useParams();
@@ -16,7 +17,8 @@ function EditTransaction() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/edit/${id}`, { withCredentials: true });
+        // ✅ Use config.API_URL
+        const res = await axios.get(`${config.API_URL}/edit/${id}`, { withCredentials: true });
         setFormData(res.data);
       } catch (err) {
         alert("Error loading transaction!");
@@ -33,7 +35,8 @@ function EditTransaction() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.post(`http://localhost:5000/edit/${id}`, formData, { withCredentials: true });
+      // ✅ Use config.API_URL
+      await axios.post(`${config.API_URL}/edit/${id}`, formData, { withCredentials: true });
       alert('Transaction Updated! ✅');
       navigate('/dashboard');
     } catch (err) {
@@ -43,7 +46,6 @@ function EditTransaction() {
 
   return (
     <div className="dashboard-wrapper">
-      {/* Background Animation */}
       <div className="dashboard-area">
         <ul className="dashboard-circles">
             <li></li><li></li><li></li><li></li><li></li>
@@ -54,8 +56,6 @@ function EditTransaction() {
       <div className="container pt-5" style={{ position: 'relative', zIndex: 2 }}>
         <div className="row justify-content-center">
           <div className="col-md-6 col-lg-5">
-            
-            {/* Glass Card */}
             <div className="card dashboard-card shadow-lg p-4 animate__animated animate__fadeInDown">
               <div className="text-center mb-4">
                   <h2 className="fw-bold">✏️ Edit Transaction</h2>

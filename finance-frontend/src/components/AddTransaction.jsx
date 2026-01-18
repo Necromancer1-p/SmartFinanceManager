@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { useNavigate, Link } from 'react-router-dom';
+import config from '../config'; // ✅ Import Config
 
 function AddTransaction() {
   const navigate = useNavigate();
@@ -21,7 +22,8 @@ function AddTransaction() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await axios.post('http://localhost:5000/add', formData, { withCredentials: true });
+      // ✅ Use config.API_URL
+      const res = await axios.post(`${config.API_URL}/add`, formData, { withCredentials: true });
       if (res.data.status === 'success') {
         alert('Transaction Added Successfully! ✅');
         navigate('/dashboard');
@@ -34,7 +36,6 @@ function AddTransaction() {
 
   return (
     <div className="dashboard-wrapper">
-      {/* 1. Background Animation */}
       <div className="dashboard-area">
         <ul className="dashboard-circles">
             <li></li><li></li><li></li><li></li><li></li>
@@ -45,8 +46,6 @@ function AddTransaction() {
       <div className="container pt-5" style={{ position: 'relative', zIndex: 2 }}>
         <div className="row justify-content-center">
           <div className="col-md-6 col-lg-5">
-            
-            {/* 2. Glass Card */}
             <div className="card dashboard-card shadow-lg p-4 animate__animated animate__fadeInDown">
               <div className="text-center mb-4">
                   <h2 className="fw-bold">💸 Add Transaction</h2>
@@ -56,8 +55,6 @@ function AddTransaction() {
               {error && <div className="alert alert-danger">{error}</div>}
 
               <form onSubmit={handleSubmit}>
-                
-                {/* Type Selection */}
                 <div className="mb-4 text-center">
                   <div className="btn-group w-100" role="group">
                     <input type="radio" className="btn-check" name="type" id="expense" 
@@ -70,20 +67,17 @@ function AddTransaction() {
                   </div>
                 </div>
 
-                {/* Date */}
                 <div className="mb-3">
                   <label className="fw-bold small opacity-75">DATE</label>
                   <input type="date" name="date" className="form-control form-control-lg" 
                     value={formData.date} onChange={handleChange} required />
                 </div>
 
-                {/* Category with Suggestions */}
                 <div className="mb-3">
                   <label className="fw-bold small opacity-75">CATEGORY</label>
                   <input type="text" name="category" list="categoryOptions" className="form-control form-control-lg" 
                     placeholder="e.g. Food, Travel" value={formData.category} onChange={handleChange} required />
                   
-                  {/* The Original Datalist! */}
                   <datalist id="categoryOptions">
                     <option value="Food 🍔" />
                     <option value="Travel 🚕" />
@@ -95,7 +89,6 @@ function AddTransaction() {
                   </datalist>
                 </div>
 
-                {/* Amount */}
                 <div className="mb-4">
                   <label className="fw-bold small opacity-75">AMOUNT (₹)</label>
                   <div className="input-group input-group-lg">

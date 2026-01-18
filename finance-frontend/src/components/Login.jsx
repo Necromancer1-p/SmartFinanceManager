@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { useNavigate, Link } from 'react-router-dom';
+import config from '../config'; // ✅ Import Config
 
 function Login() {
   const [email, setEmail] = useState('');
@@ -10,9 +11,10 @@ function Login() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    setError(''); // Clear previous errors
+    setError(''); 
     try {
-      const res = await axios.post('http://localhost:5000/login', 
+      // ✅ Use config.API_URL
+      const res = await axios.post(`${config.API_URL}/login`, 
         { email, password }, 
         { withCredentials: true } 
       );
@@ -32,7 +34,6 @@ function Login() {
 
   return (
     <>
-      {/* 1. The Floating Emoji Background */}
       <div className="login-area">
           <ul className="login-circles">
               <li>🔒</li><li>🔑</li><li>🛡️</li><li>🔓</li><li>👤</li>
@@ -43,11 +44,8 @@ function Login() {
       <div className="container" style={{ position: 'relative', zIndex: 1 }}>
         <div className="row justify-content-center align-items-center" style={{ minHeight: '80vh' }}> 
             <div className="col-md-5 col-lg-4">
-                
-                {/* 2. The Glass Card with Zoom Animation */}
                 <div className="card login-card animate__animated animate__zoomIn">
                     <div className="card-body p-5">
-                        
                         <div className="text-center mb-4">
                             <div className="display-3 mb-2">🔐</div>
                             <h3 className="fw-bold">Secure Login</h3>
@@ -113,7 +111,6 @@ function Login() {
                                 </Link>
                             </small>
                         </div>
-
                     </div>
                 </div>
             </div>

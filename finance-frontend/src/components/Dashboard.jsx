@@ -6,6 +6,7 @@ import {
   Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, 
   BarElement, Title, Tooltip, Legend, ArcElement, Filler
 } from 'chart.js';
+import config from '../config'; // ✅ Import Config
 
 // Register Chart Components
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend, ArcElement, Filler);
@@ -13,14 +14,14 @@ ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarEleme
 function Dashboard() {
   const [data, setData] = useState(null);
   const [page, setPage] = useState(1);
-  const [activeTab, setActiveTab] = useState('overview'); // State for Tabs
+  const [activeTab, setActiveTab] = useState('overview'); 
   
   // Filters
   const [query, setQuery] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   
-  // Theme State for Charts
+  // Theme State
   const [chartTextColor, setChartTextColor] = useState('#333');
   const [chartGridColor, setChartGridColor] = useState('rgba(0,0,0,0.1)');
 
@@ -29,7 +30,8 @@ function Dashboard() {
   // 1. Fetch Data
   const fetchData = async (pageNum = 1) => {
     try {
-      const res = await axios.get(`http://localhost:5000/dashboard`, {
+      // ✅ Use config.API_URL
+      const res = await axios.get(`${config.API_URL}/dashboard`, {
         params: { page: pageNum, q: query, start_date: startDate, end_date: endDate },
         withCredentials: true 
       });
@@ -50,7 +52,8 @@ function Dashboard() {
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this?")) return;
     try {
-      await axios.post(`http://localhost:5000/delete/${id}`, {}, { withCredentials: true });
+      // ✅ Use config.API_URL
+      await axios.post(`${config.API_URL}/delete/${id}`, {}, { withCredentials: true });
       fetchData(page); 
     } catch (err) {
       alert("Error deleting transaction");
@@ -60,7 +63,8 @@ function Dashboard() {
   // 3. Handle PDF Export
   const handleExportPDF = async () => {
     try {
-      const res = await axios.get('http://localhost:5000/export_pdf', { withCredentials: true, responseType: 'blob' });
+      // ✅ Use config.API_URL
+      const res = await axios.get(`${config.API_URL}/export_pdf`, { withCredentials: true, responseType: 'blob' });
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const link = document.createElement('a');
       link.href = url;
@@ -75,16 +79,16 @@ function Dashboard() {
 
   const handleExportExcel = async () => {
     try {
-      const res = await axios.get('http://localhost:5000/export_excel', {
+      // ✅ Use config.API_URL
+      const res = await axios.get(`${config.API_URL}/export_excel`, {
         withCredentials: true,
-        responseType: 'blob', // Important for file download
+        responseType: 'blob', 
       });
       
-      // Create a link to download the file
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', 'finance_data.csv'); // File name
+      link.setAttribute('download', 'finance_data.csv'); 
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -93,21 +97,19 @@ function Dashboard() {
     }
   };
 
-  // 4. Watch for Theme Changes (Dark/Light)
+  // 4. Watch for Theme Changes
   useEffect(() => {
     const updateTheme = () => {
       const theme = document.documentElement.getAttribute('data-bs-theme');
       if (theme === 'dark') {
-        setChartTextColor('#f8f9fa'); // White Text
+        setChartTextColor('#f8f9fa'); 
         setChartGridColor('rgba(255, 255, 255, 0.1)');
       } else {
-        setChartTextColor('#212529'); // Dark Text
+        setChartTextColor('#212529'); 
         setChartGridColor('rgba(0, 0, 0, 0.05)');
       }
     };
-    // Check initially
     updateTheme();
-    // Observe changes
     const observer = new MutationObserver(updateTheme);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] });
     return () => observer.disconnect();
@@ -122,7 +124,6 @@ function Dashboard() {
     </div>
   );
 
-  // --- CHART CONFIGS (Now using Dynamic Colors) ---
   const commonOptions = {
     responsive: true,
     maintainAspectRatio: false,
@@ -175,7 +176,6 @@ function Dashboard() {
 
   return (
     <div className="dashboard-wrapper">
-      {/* 1. Rising Squares Background */}
       <div className="dashboard-area">
         <ul className="dashboard-circles">
             <li></li><li></li><li></li><li></li><li></li>
@@ -185,7 +185,6 @@ function Dashboard() {
 
       <div className="container pt-4" style={{ position: 'relative', zIndex: 2 }}>
         
-        {/* 2. Welcome Card */}
         <div className="card dashboard-card shadow-lg mb-4 p-4 animate__animated animate__fadeInDown">
           <div className="d-flex justify-content-between align-items-center flex-wrap">
               <div>
@@ -197,12 +196,9 @@ function Dashboard() {
               </div>
               <div className="d-flex flex-column gap-2">
                   <Link to="/add" className="btn btn-primary btn-lg shadow fw-bold">+ Add Transaction</Link>
-                  
-                  {/* ✅ NEW EXCEL BUTTON */}
                   <button className="btn btn-success shadow fw-bold" onClick={handleExportExcel}>
                       📥 Download Excel
                   </button>
-                  
                   <button className="btn btn-danger shadow fw-bold" onClick={handleExportPDF}>
                       📄 Download PDF
                   </button>
@@ -210,7 +206,6 @@ function Dashboard() {
           </div>
         </div>
 
-        {/* 3. Tabs for Charts */}
         <ul className="nav nav-pills mb-3 justify-content-center animate__animated animate__fadeInUp">
             <li className="nav-item">
                 <button 
@@ -230,7 +225,6 @@ function Dashboard() {
             </li>
         </ul>
 
-        {/* 4. Tab Content (Charts) */}
         <div className="tab-content mb-4 animate__animated animate__fadeInUp">
             {activeTab === 'overview' && (
                 <div className="row g-4">
@@ -265,7 +259,6 @@ function Dashboard() {
             )}
         </div>
 
-        {/* 5. Filters & Transactions Table */}
         <div className="card dashboard-card shadow p-4 animate__animated animate__fadeInUp animate__delay-1s">
           <div className="d-flex justify-content-between align-items-center mb-3">
              <h4 className="fw-bold mb-0">Recent Transactions</h4>
@@ -323,7 +316,6 @@ function Dashboard() {
               </table>
           </div>
 
-          {/* Pagination */}
           <div className="d-flex justify-content-center gap-2 mt-3">
             <button className="btn btn-sm btn-outline-primary" disabled={page === 1} onClick={() => fetchData(page - 1)}>Previous</button>
             <span className="align-self-center small">Page {data.pagination.current_page} of {data.pagination.total_pages}</span>
@@ -331,7 +323,6 @@ function Dashboard() {
           </div>
         </div>
         
-        {/* Bottom Spacer */}
         <div className="mb-5"></div>
       </div>
     </div>
