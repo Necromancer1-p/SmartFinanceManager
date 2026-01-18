@@ -15,11 +15,17 @@ load_dotenv() # Load env variables
 app = Flask(__name__)
 
 # --- 1. CONFIGURATION ---
-# If no key is found in .env, generate a random one for this run.
-# This is safer than hardcoding 'parth_secret_key'.
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or secrets.token_hex(16)
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///finance.db'
+# Get the Database URL from the Environment (Render sets this automatically)
+database_url = os.environ.get('DATABASE_URL')
+
+# Fix for Render: It uses 'postgres://' but SQLAlchemy needs 'postgresql://'
+if database_url and database_url.startswith("postgres://"):
+    database_url = database_url.replace("postgres://", "postgresql://", 1)
+
+# Fallback to SQLite if no online database is found (i.e., when running locally)
+app.config['SQLALCHEMY_DATABASE_URI'] = database_url or 'sqlite:///finance.db'
 
 # --- 2. ENABLE CORS ---
 # Allows React (Port 5173) to talk to Flask
