@@ -35,8 +35,15 @@ function EditTransaction() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      // ✅ CREATE COPY & CLEAN CATEGORY
+      const payload = { ...formData };
+      
+      // Clean Emoji here too
+      payload.category = payload.category.replace(/[^a-zA-Z\s]/g, '').trim();
+
       // ✅ Use config.API_URL
-      await axios.post(`${config.API_URL}/edit/${id}`, formData, { withCredentials: true });
+      await axios.post(`${config.API_URL}/edit/${id}`, payload, { withCredentials: true });
+      
       alert('Transaction Updated! ✅');
       navigate('/dashboard');
     } catch (err) {
