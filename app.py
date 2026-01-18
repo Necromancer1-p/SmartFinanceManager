@@ -29,7 +29,7 @@ app.config['SQLALCHEMY_DATABASE_URI'] = database_url or 'sqlite:///finance.db'
 
 # --- 2. ENABLE CORS ---
 # Allows React (Port 5173) to talk to Flask
-CORS(app, origins=["http://localhost:5173"], supports_credentials=True)
+CORS(app, origins=["http://localhost:5173", "https://smart-financemanager.netlify.app"], supports_credentials=True)
 
 db.init_app(app)
 
