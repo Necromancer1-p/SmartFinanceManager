@@ -18,17 +18,15 @@ app = Flask(__name__)
 # Secret Key
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or secrets.token_hex(16)
 
-# ✅ DATABASE FIX (Render/Aiven Logic)
+# ✅ DATABASE CONFIG
 database_url = os.environ.get('DATABASE_URL')
-
 if database_url and database_url.startswith("postgres://"):
     database_url = database_url.replace("postgres://", "postgresql://", 1)
 
 app.config['SQLALCHEMY_DATABASE_URI'] = database_url or 'sqlite:///finance.db'
 
-
-# --- 2. ENABLE CORS (Netlify & Localhost) ---
-# ✅ Make sure to remove the trailing slash '/' from your Netlify URL
+# --- 2. ENABLE CORS ---
+# ✅ Remove trailing slash from Netlify URL if present
 CORS(app, origins=[
     "http://localhost:5173", 
     "https://smart-financemanager.netlify.app"
@@ -54,7 +52,10 @@ app.register_blueprint(auth_bp)
 app.register_blueprint(transactions_bp)
 app.register_blueprint(main_bp)
 
+# ✅ CRITICAL FIX: Create tables automatically on Render launch
+# This needs to be OUTSIDE the "if __name__ == '__main__':" block
+with app.app_context():
+    db.create_all()
+
 if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
     app.run(debug=True)
