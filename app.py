@@ -25,6 +25,10 @@ if database_url and database_url.startswith("postgres://"):
 
 app.config['SQLALCHEMY_DATABASE_URI'] = database_url or 'sqlite:///finance.db'
 
+# 🛑 NEW COOKIE FIX (Iske bina Login nahi hoga)
+app.config['SESSION_COOKIE_SAMESITE'] = 'None'
+app.config['SESSION_COOKIE_SECURE'] = True
+
 # --- 2. ENABLE CORS ---
 # ✅ Remove trailing slash from Netlify URL if present
 CORS(app, origins=[
