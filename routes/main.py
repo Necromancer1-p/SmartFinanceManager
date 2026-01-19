@@ -10,6 +10,11 @@ from PIL import Image
 # Define the Blueprint
 main_bp = Blueprint('main', __name__)
 
+# ✅ HEALTH CHECK ROUTE (Ye UptimeRobot ke liye hai)
+@main_bp.route('/')
+def home():
+    return "Backend is running successfully! 🚀", 200
+
 # --- HELPER: Save Profile Picture ---
 def save_picture(form_picture):
     random_hex = secrets.token_hex(8)
