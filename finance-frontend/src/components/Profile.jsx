@@ -166,7 +166,7 @@ function Profile() {
 
       <div className="container mt-4 position-relative" style={{ zIndex: 1 }}>
         <div className="animate__animated animate__fadeInDown">
-            <h2 className="mb-4 text-white fw-bold" style={{ textShadow: '0px 2px 4px rgba(0,0,0,0.2)' }}>
+            <h2 className="mb-4 text-gray-800 dark:text-white fw-bold" style={{ textShadow: '0px 2px 4px rgba(0,0,0,0.2)' }}>
                 My Account 👤
             </h2>
         </div>
@@ -228,9 +228,6 @@ function Profile() {
                         </div>
                         <h3 className="fw-bold mb-1">{user.username || 'Loading...'}</h3>
                         <p className="text-muted mb-3">{user.email || '...'}</p>
-                        <span className="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 border border-primary">
-                            🚀 Premium Member
-                        </span>
                     </div>
                 </div>
             </div>

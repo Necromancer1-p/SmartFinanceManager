@@ -109,7 +109,7 @@ function AddTransaction() {
                   <button type="submit" className="btn btn-primary btn-lg shadow rounded-pill fw-bold">
                     Save Transaction ✅
                   </button>
-                  <Link to="/dashboard" className="btn btn-light text-muted mt-2">Cancel</Link>
+                  <Link to="/dashboard" className="btn mt-2 border-0 bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600">Cancel</Link>
                 </div>
               </form>
             </div>
