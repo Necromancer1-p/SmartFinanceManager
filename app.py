@@ -57,9 +57,13 @@ app.register_blueprint(transactions_bp)
 app.register_blueprint(main_bp)
 
 # ✅ CRITICAL FIX: Create tables automatically on Render launch
-# This needs to be OUTSIDE the "if __name__ == '__main__':" block
 with app.app_context():
     db.create_all()
+
+# ✅ HEALTH CHECK ROUTE (For UptimeRobot)
+@app.route('/')
+def home():
+    return "Backend is running successfully! 🚀", 200    
 
 if __name__ == '__main__':
     app.run(debug=True)
