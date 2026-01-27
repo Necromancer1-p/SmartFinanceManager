@@ -20,18 +20,22 @@ function Profile() {
 
   // Fetch Data
   useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        // ✅ Use config.API_URL
-        const res = await axios.get(`${config.API_URL}/profile`, { withCredentials: true });
-        setUser(res.data);
-        setStats(res.data.stats || { total_tx: 0, balance: 0, total_income: 0, total_expense: 0 });
-      } catch (err) {
-        console.error("Error fetching profile:", err);
-      }
-    };
-    fetchProfile();
-  }, []);
+        const fetchProfile = async () => {
+            try {
+              const token = localStorage.getItem('token'); // 1. Token nikalo
+        
+              const res = await axios.get(`${config.API_URL}/profile`, { 
+                    headers: { 'Authorization': `Bearer ${token}` } // 2. Token dikhao
+                });
+        
+                setUser(res.data);
+                setStats(res.data.stats || { total_tx: 0, balance: 0, total_income: 0, total_expense: 0 });
+            } catch (err) {
+              console.error("Error fetching profile:", err);
+            }
+        };
+        fetchProfile();
+    },  []);
 
   const onFileChange = async (e) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -94,11 +98,15 @@ function Profile() {
     if (password) formData.append('password', password);
     if (file) formData.append('profile_pic', file);
 
+    const token = localStorage.getItem('token');
+
     try {
       // ✅ Use config.API_URL
       const res = await axios.post(`${config.API_URL}/profile`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-        withCredentials: true
+        headers: { 
+            'Content-Type': 'multipart/form-data',
+            'Authorization': `Bearer ${token}` // ✅ Token Add kiya
+        }
       });
       alert(res.data.message);
     } catch (err) {
