@@ -1,7 +1,7 @@
 from flask import Blueprint, request, jsonify, current_app
-from flask_login import login_required, current_user
 from extensions import db
 from models import User, Transaction
+from routes.auth import token_required  # ✅ IMP: Added Import
 from werkzeug.security import generate_password_hash
 import secrets
 import os
@@ -10,7 +10,7 @@ from PIL import Image
 # Define the Blueprint
 main_bp = Blueprint('main', __name__)
 
-# ✅ HEALTH CHECK ROUTE (Ye UptimeRobot ke liye hai)
+# ✅ HEALTH CHECK ROUTE
 @main_bp.route('/')
 def home():
     return "Backend is running successfully! 🚀", 200
@@ -21,7 +21,6 @@ def save_picture(form_picture):
     _, f_ext = os.path.splitext(form_picture.filename)
     picture_fn = random_hex + f_ext
     
-    # In Blueprints, we use 'current_app.root_path' instead of 'app.root_path'
     folder_path = os.path.join(current_app.root_path, 'static', 'profile_pics')
     
     if not os.path.exists(folder_path):
@@ -34,13 +33,14 @@ def save_picture(form_picture):
     i.save(picture_path)
     return picture_fn
 
+# ✅ PROFILE ROUTE
 @main_bp.route('/profile', methods=['GET', 'POST'])
-@login_required
-def profile():
+@token_required  # <-- Changed decorator
+def profile(current_user):  # <-- Added current_user
     if request.method == 'GET':
         user_transactions = Transaction.query.filter_by(user_id=current_user.id).all()
         
-        # Calculate stats (converting Decimal to float for JSON safety)
+        # Calculate stats
         total_income = sum(float(t.amount) for t in user_transactions if t.type == 'Income')
         total_expense = sum(float(t.amount) for t in user_transactions if t.type == 'Expense')
         balance = total_income - total_expense

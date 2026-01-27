@@ -28,21 +28,34 @@ function Dashboard() {
   const navigate = useNavigate();
 
   // 1. Fetch Data
+
   const fetchData = async (pageNum = 1) => {
     try {
-      // ✅ Use config.API_URL
-      const res = await axios.get(`${config.API_URL}/dashboard`, {
-        params: { page: pageNum, q: query, start_date: startDate, end_date: endDate },
-        withCredentials: true 
-      });
-      setData(res.data);
-      setPage(res.data.pagination.current_page);
+        // 1️⃣ Jeb se Token nikalo
+        const token = localStorage.getItem('token');
+        
+        // 2️⃣ Agar token nahi hai, toh login par bhejo
+        if (!token) {
+            navigate('/login');
+            return;
+        }
+
+        const res = await axios.get(`${config.API_URL}/dashboard`, {
+            params: { page: pageNum, q: query, start_date: startDate, end_date: endDate },
+            headers: {
+                'Authorization': `Bearer ${token}` // ✅ Token dikhaya
+            }
+        });
+
+        setData(res.data);
+        setPage(res.data.pagination.current_page);
     } catch (err) {
-      console.error("Error fetching dashboard:", err);
-      if (err.response && err.response.status === 401) {
-        localStorage.removeItem('username');
-        navigate('/login'); 
-      }
+        console.error("Error fetching dashboard:", err);
+        // Agar Token expire ho gaya (401 error), toh logout kar do
+        if (err.response && err.response.status === 401) {
+            localStorage.clear(); // Safai
+            navigate('/login');
+        }
     }
   };
 
@@ -52,11 +65,14 @@ function Dashboard() {
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this?")) return;
     try {
-      // ✅ Use config.API_URL
-      await axios.post(`${config.API_URL}/delete/${id}`, {}, { withCredentials: true });
-      fetchData(page); 
+        const token = localStorage.getItem('token'); // Token nikalo
+        
+        await axios.post(`${config.API_URL}/delete/${id}`, {}, {
+            headers: { 'Authorization': `Bearer ${token}` } // Token bhejo
+        });
+        fetchData(page); 
     } catch (err) {
-      alert("Error deleting transaction");
+        alert("Error deleting transaction");
     }
   };
 
@@ -64,7 +80,11 @@ function Dashboard() {
   const handleExportPDF = async () => {
     try {
       // ✅ Use config.API_URL
-      const res = await axios.get(`${config.API_URL}/export_pdf`, { withCredentials: true, responseType: 'blob' });
+      const token = localStorage.getItem('token');
+      const res = await axios.get(`${config.API_URL}/export_pdf`, { 
+          responseType: 'blob',
+          headers: { 'Authorization': `Bearer ${token}` } // Token
+      });
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const link = document.createElement('a');
       link.href = url;

@@ -1,7 +1,7 @@
 from flask import Blueprint, request, jsonify, make_response, render_template
-from flask_login import login_required, current_user
 from extensions import db
 from models import Transaction
+from routes.auth import token_required  # ✅ IMP: Naya Decorator Import kiya
 from datetime import datetime
 from sqlalchemy import func
 import csv
@@ -12,16 +12,16 @@ from xhtml2pdf import pisa
 # Define the Blueprint
 transactions_bp = Blueprint('transactions', __name__)
 
+# ✅ 1. DASHBOARD
 @transactions_bp.route('/dashboard', methods=['GET'])
-@login_required 
-def dashboard():
+@token_required  # <-- Change 1
+def dashboard(current_user):  # <-- Change 2: current_user argument mein aaya
     page = request.args.get('page', 1, type=int)
     per_page = 10 
     
-    # 1. Base Query
+    # Ab 'current_user' seedha argument se aa raha hai
     base_query = Transaction.query.filter_by(user_id=current_user.id)
     
-    # 2. Filters
     search_query = request.args.get('q')
     start_date = request.args.get('start_date')
     end_date = request.args.get('end_date')
@@ -35,21 +35,18 @@ def dashboard():
     if end_date:
         base_query = base_query.filter(Transaction.date_posted <= datetime.strptime(end_date, '%Y-%m-%d'))
 
-    # 3. Totals (Using float() for Decimal fix)
     total_income = base_query.filter_by(type='Income').with_entities(func.sum(Transaction.amount)).scalar() or 0
     total_expense = base_query.filter_by(type='Expense').with_entities(func.sum(Transaction.amount)).scalar() or 0
     balance = total_income - total_expense
 
-    # 4. Chart Data
     expense_groups = base_query.filter_by(type='Expense').with_entities(Transaction.category, func.sum(Transaction.amount)).group_by(Transaction.category).all()
     labels = [row[0] for row in expense_groups]
-    values = [float(row[1]) for row in expense_groups] # Fixed for Decimal
+    values = [float(row[1]) for row in expense_groups]
 
     trend_groups = base_query.filter_by(type='Expense').with_entities(func.date(Transaction.date_posted), func.sum(Transaction.amount)).group_by(func.date(Transaction.date_posted)).order_by(func.date(Transaction.date_posted)).all()
     trend_labels = [row[0] for row in trend_groups]
-    trend_values = [float(row[1]) for row in trend_groups] # Fixed for Decimal
+    trend_values = [float(row[1]) for row in trend_groups]
 
-    # 5. Pagination
     pagination = base_query.order_by(Transaction.date_posted.desc()).paginate(page=page, per_page=per_page)
 
     return jsonify({
@@ -59,7 +56,7 @@ def dashboard():
         "total_expense": float(total_expense),
         "transactions": [{
             "id": t.id,
-            "amount": float(t.amount), # Fixed for Decimal
+            "amount": float(t.amount),
             "category": t.category,
             "type": t.type,
             "date": t.date_posted.strftime('%Y-%m-%d')
@@ -72,9 +69,10 @@ def dashboard():
         "trend_chart": { "labels": trend_labels, "values": trend_values }
     })
 
+# ✅ 2. ADD TRANSACTION
 @transactions_bp.route('/add', methods=['POST'])
-@login_required
-def add_transaction():
+@token_required
+def add_transaction(current_user):  # <-- current_user added
     try:
         data = request.get_json()
         amount = data.get('amount')
@@ -107,9 +105,10 @@ def add_transaction():
     except Exception as e:
         return jsonify({"message": f"Error: {str(e)}", "status": "error"}), 500
 
+# ✅ 3. DELETE TRANSACTION
 @transactions_bp.route('/delete/<int:id>', methods=['POST'])
-@login_required
-def delete_transaction(id):
+@token_required
+def delete_transaction(current_user, id):  # <-- current_user PEHLE aayega, id baad mein
     transaction = Transaction.query.get_or_404(id)
     if transaction.author != current_user:
         return jsonify({"message": "Unauthorized", "status": "error"}), 403
@@ -118,9 +117,10 @@ def delete_transaction(id):
     db.session.commit()
     return jsonify({"message": "Deleted!", "status": "success"}), 200
 
+# ✅ 4. EDIT TRANSACTION
 @transactions_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
-@login_required
-def edit_transaction(id):
+@token_required
+def edit_transaction(current_user, id):  # <-- current_user, id
     transaction = Transaction.query.get_or_404(id)
     if transaction.author != current_user:
         return jsonify({"message": "Unauthorized", "status": "error"}), 403
@@ -145,9 +145,10 @@ def edit_transaction(id):
         db.session.commit()
         return jsonify({"message": "Transaction Updated!", "status": "success"}), 200
 
+# ✅ 5. EXPORT PDF
 @transactions_bp.route('/export_pdf')
-@login_required
-def export_pdf():
+@token_required
+def export_pdf(current_user):  # <-- current_user added
     transactions = Transaction.query.filter_by(user_id=current_user.id)\
         .order_by(Transaction.date_posted.desc()).all()
     
@@ -156,7 +157,6 @@ def export_pdf():
             self.date_posted = t.date_posted
             self.type = t.type
             self.amount = float(t.amount)
-            # Safe ascii conversion
             try:
                 self.category = t.category.encode('ascii', 'ignore').decode('ascii')
             except:
@@ -185,9 +185,10 @@ def export_pdf():
     response.headers['Content-Disposition'] = 'attachment; filename=finance_report.pdf'
     return response
 
+# ✅ 6. EXPORT EXCEL
 @transactions_bp.route('/export_excel')
-@login_required
-def export_excel():
+@token_required
+def export_excel(current_user):  # <-- current_user added
     transactions = Transaction.query.filter_by(user_id=current_user.id)\
         .order_by(Transaction.date_posted.desc()).all()
 

@@ -19,15 +19,10 @@ function Navigation() {
     setTheme(prev => prev === 'light' ? 'dark' : 'light');
   };
 
-const handleLogout = async () => {
-    try {
-      // ✅ Use config.API_URL
-      await axios.post(`${config.API_URL}/logout`, {}, { withCredentials: true });
-    } catch (err) {
-      console.log("Logout Error (Session likely expired), clearing local storage anyway.");
-    }
-    localStorage.removeItem('username');
-    navigate('/login'); 
+  const handleLogout = () => {
+    localStorage.removeItem('token');     // ✅ Token fek do
+    localStorage.removeItem('username');  // ✅ Naam hata do
+    navigate('/login');                   // ✅ Login page par jao
   };
   
   return (

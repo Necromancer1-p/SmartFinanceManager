@@ -15,11 +15,11 @@ function Login() {
     try {
       // ✅ Use config.API_URL
       const res = await axios.post(`${config.API_URL}/login`, 
-        { email, password }, 
-        { withCredentials: true } 
+        { email, password },  
       );
 
       if (res.data.status === 'success') {
+        localStorage.setItem('token', res.data.user.token);
         localStorage.setItem('username', res.data.user.username);
         navigate('/dashboard');
       }
