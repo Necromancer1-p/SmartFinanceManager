@@ -48,11 +48,6 @@ function Dashboard() {
         setPage(res.data.pagination.current_page);
     } catch (err) {
         console.error("Error fetching dashboard:", err);
-        // Agar Token expire ho gaya (401 error), toh logout kar do
-        if (err.response && err.response.status === 401) {
-            localStorage.clear(); // Safai
-            navigate('/login');
-        }
     }
   };
 
