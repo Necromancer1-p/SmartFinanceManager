@@ -32,13 +32,6 @@ function Dashboard() {
   const fetchData = async (pageNum = 1) => {
     try {
 
-        
-        // 2️⃣ Agar token nahi hai, toh login par bhejo
-        if (!token) {
-            navigate('/login');
-            return;
-        }
-
         const res = await axios.get(`${config.API_URL}/dashboard`, {
             params: { page: pageNum, q: query, start_date: startDate, end_date: endDate },
             withCredentials: true // ✅ Cookies send karein
