@@ -1,8 +1,8 @@
+from flask_migrate import Migrate
 from flask import Flask, jsonify
 from flask_cors import CORS
 from extensions import db
 from models import User
-from flask_login import LoginManager
 from dotenv import load_dotenv
 import os
 import secrets
@@ -38,27 +38,13 @@ CORS(app, origins=[
 
 db.init_app(app)
 
-# --- 3. LOGIN SETUP ---
-login_manager = LoginManager()
-login_manager.init_app(app)
-login_manager.login_view = 'auth.login'
-
-@login_manager.unauthorized_handler
-def unauthorized():
-    return jsonify({"message": "Unauthorized", "status": "error"}), 401
-
-@login_manager.user_loader
-def load_user(user_id):
-    return User.query.get(int(user_id))
+migrate = Migrate(app, db)
 
 # --- 4. REGISTER BLUEPRINTS ---
 app.register_blueprint(auth_bp)
 app.register_blueprint(transactions_bp)
 app.register_blueprint(main_bp)
 
-# ✅ CRITICAL FIX: Create tables automatically on Render launch
-with app.app_context():
-    db.create_all()
    
 
 if __name__ == '__main__':
