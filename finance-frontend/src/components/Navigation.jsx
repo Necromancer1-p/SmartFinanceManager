@@ -19,10 +19,17 @@ function Navigation() {
     setTheme(prev => prev === 'light' ? 'dark' : 'light');
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem('token');     // ✅ Token fek do
-    localStorage.removeItem('username');  // ✅ Naam hata do
-    navigate('/login');                   // ✅ Login page par jao
+  const handleLogout = async () => {
+    try {
+      // Backend ko call karo cookie delete karne ke liye
+      await axios.post(`${config.API_URL}/logout`);
+    } catch (err) {
+      console.error("Logout error", err);
+    } finally {
+      localStorage.removeItem('token');     // Just in case purana pada ho
+      localStorage.removeItem('username');  
+      navigate('/login');                   
+    }
   };
   
   return (

@@ -1,4 +1,4 @@
-from flask import Blueprint, request, jsonify, current_app
+from flask import Blueprint, request, jsonify, current_app, make_response
 from extensions import db
 from models import User
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -10,14 +10,11 @@ from functools import wraps
 auth_bp = Blueprint('auth', __name__)
 
 # ✅ 1. SECURITY GUARD (Token Checker Decorator)
-# Ye function har protected route ke upar lagega
 def token_required(f):
     @wraps(f)
     def decorated(*args, **kwargs):
-        token = None
-        # Header check: "Authorization: Bearer <token>"
-        if 'Authorization' in request.headers:
-            token = request.headers['Authorization'].split(" ")[1]
+        # Header check hata diya, ab direct cookie se token nikalenge
+        token = request.cookies.get('access_token')
         
         if not token:
             return jsonify({'message': 'Token is missing!'}), 401
@@ -29,7 +26,6 @@ def token_required(f):
         except:
             return jsonify({'message': 'Token is invalid!'}), 401
             
-        # Route function ko user pass karo
         return f(current_user, *args, **kwargs)
     
     return decorated
@@ -64,16 +60,24 @@ def login():
             'exp': datetime.datetime.utcnow() + datetime.timedelta(days=7)
         }, current_app.config['SECRET_KEY'], algorithm="HS256")
 
-        return jsonify({
+        resp = make_response(jsonify({
             "message": "Login Successful!",
             "status": "success",
-            "token": token,  # <-- Token bhej rahe hain
             "user": {"username": user.username, "email": user.email}
-        }), 200
-    else:
-        return jsonify({"message": "Login Failed.", "status": "error"}), 401
+        }))
+        
+        resp.set_cookie(
+            'access_token',
+            token,
+            httponly=True,
+            secure=True,     # Keep True if using HTTPS, otherwise False for localhost HTTP testing
+            samesite='None'  # You already have Samesite='None' in app.py, keeping it consistent
+        )
+        return resp, 200
+    
 
 @auth_bp.route('/logout', methods=['POST'])
 def logout():
-    # Stateless mein server logout ki zarurat nahi hoti, bas client se token hatao
-    return jsonify({"message": "Logged out", "status": "success"})
+    resp = make_response(jsonify({"message": "Logged out", "status": "success"}))
+    resp.set_cookie('access_token', '', expires=0) # Cookie delete ho jayegi
+    return resp

@@ -19,7 +19,6 @@ function Login() {
       );
 
       if (res.data.status === 'success') {
-        localStorage.setItem('token', res.data.token);
         localStorage.setItem('username', res.data.user.username);
         navigate('/dashboard');
       }

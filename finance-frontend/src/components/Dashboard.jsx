@@ -31,8 +31,7 @@ function Dashboard() {
 
   const fetchData = async (pageNum = 1) => {
     try {
-        // 1️⃣ Jeb se Token nikalo
-        const token = localStorage.getItem('token');
+
         
         // 2️⃣ Agar token nahi hai, toh login par bhejo
         if (!token) {
@@ -42,9 +41,7 @@ function Dashboard() {
 
         const res = await axios.get(`${config.API_URL}/dashboard`, {
             params: { page: pageNum, q: query, start_date: startDate, end_date: endDate },
-            headers: {
-                'Authorization': `Bearer ${token}` // ✅ Token dikhaya
-            }
+            withCredentials: true // ✅ Cookies send karein
         });
 
         setData(res.data);
@@ -65,10 +62,9 @@ function Dashboard() {
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this?")) return;
     try {
-        const token = localStorage.getItem('token'); // Token nikalo
         
         await axios.post(`${config.API_URL}/delete/${id}`, {}, {
-            headers: { 'Authorization': `Bearer ${token}` } // Token bhejo
+            withCredentials: true // ✅ Cookies send karein
         });
         fetchData(page); 
     } catch (err) {
@@ -80,10 +76,9 @@ function Dashboard() {
   const handleExportPDF = async () => {
     try {
       // ✅ Use config.API_URL
-      const token = localStorage.getItem('token');
       const res = await axios.get(`${config.API_URL}/export_pdf`, { 
           responseType: 'blob',
-          headers: { 'Authorization': `Bearer ${token}` } // Token
+          withCredentials: true // ✅ Cookies send karein
       });
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const link = document.createElement('a');
