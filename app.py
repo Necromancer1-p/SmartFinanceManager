@@ -1,8 +1,8 @@
+from flask_marshmallow import Marshmallow
 from flask_migrate import Migrate
 from flask import Flask, jsonify
 from flask_cors import CORS
 from extensions import db
-from models import User
 from dotenv import load_dotenv
 import os
 import secrets
@@ -36,16 +36,16 @@ CORS(app, origins=[
     "https://smart-financemanager.netlify.app"
 ], supports_credentials=True)
 
-db.init_app(app)
-
-migrate = Migrate(app, db)
+# --- 3. INITIALIZE EXTENSIONS (Strict Order) ---
+db.init_app(app)             # 1st: Database
+ma = Marshmallow(app)        # 2nd: Marshmallow (after db)
+migrate = Migrate(app, db)   # 3rd: Migrate
 
 # --- 4. REGISTER BLUEPRINTS ---
 app.register_blueprint(auth_bp)
 app.register_blueprint(transactions_bp)
 app.register_blueprint(main_bp)
 
-   
 
 if __name__ == '__main__':
     app.run(debug=True)

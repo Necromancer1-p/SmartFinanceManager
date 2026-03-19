@@ -1,25 +1,30 @@
 from flask import Blueprint, request, jsonify, make_response, render_template
 from extensions import db
 from models import Transaction
-from routes.auth import token_required  # ✅ IMP: Naya Decorator Import kiya
+from routes.auth import token_required 
 from datetime import datetime
 from sqlalchemy import func
 import csv
 import io
 from io import BytesIO
 from xhtml2pdf import pisa
+from schemas import TransactionSchema
+from marshmallow import ValidationError
+
+# Initialize your schema so we can use it below
+transaction_schema = TransactionSchema()
 
 # Define the Blueprint
 transactions_bp = Blueprint('transactions', __name__)
 
 # ✅ 1. DASHBOARD
 @transactions_bp.route('/dashboard', methods=['GET'])
-@token_required  # <-- Change 1
-def dashboard(current_user):  # <-- Change 2: current_user argument mein aaya
+@token_required  
+def dashboard(current_user):  
     page = request.args.get('page', 1, type=int)
     per_page = 10 
     
-    # Ab 'current_user' seedha argument se aa raha hai
+    
     base_query = Transaction.query.filter_by(user_id=current_user.id)
     
     search_query = request.args.get('q')
@@ -72,43 +77,34 @@ def dashboard(current_user):  # <-- Change 2: current_user argument mein aaya
 # ✅ 2. ADD TRANSACTION
 @transactions_bp.route('/add', methods=['POST'])
 @token_required
-def add_transaction(current_user):  # <-- current_user added
+def add_transaction(current_user):
+    json_data = request.get_json()
+    
+    if not json_data:
+        return jsonify({"message": "No input data provided", "status": "error"}), 400
+
     try:
-        data = request.get_json()
-        amount = data.get('amount')
-        category = data.get('category').strip().title()
-        type = data.get('type')
-        date_str = data.get('date')
-
-        if not amount:
-            return jsonify({"message": "Amount is required", "status": "error"}), 400
+        # 1. The security guard checks the data! If valid, it becomes a Transaction object.
+        new_transaction = transaction_schema.load(json_data)
         
-        if float(amount) <= 0:
-             return jsonify({"message": "Amount must be positive", "status": "error"}), 400
+        # 2. Attach the user who created it
+        new_transaction.author = current_user
 
-        if date_str:
-            date_posted = datetime.strptime(date_str, '%Y-%m-%d')
-        else:
-            date_posted = datetime.utcnow()
-
-        new_transaction = Transaction(
-            amount=amount, 
-            category=category, 
-            type=type, 
-            date_posted=date_posted, 
-            author=current_user
-        )
-
+        # 3. Save to database tension-free
         db.session.add(new_transaction)
         db.session.commit()
         return jsonify({"message": "Transaction Added!", "status": "success"}), 201
+
+    except ValidationError as err:
+        # If the user sends a negative amount or wrong data, Marshmallow catches it here
+        return jsonify({"message": "Validation failed", "errors": err.messages, "status": "error"}), 400
     except Exception as e:
         return jsonify({"message": f"Error: {str(e)}", "status": "error"}), 500
 
 # ✅ 3. DELETE TRANSACTION
 @transactions_bp.route('/delete/<int:id>', methods=['POST'])
 @token_required
-def delete_transaction(current_user, id):  # <-- current_user PEHLE aayega, id baad mein
+def delete_transaction(current_user, id):  
     transaction = Transaction.query.get_or_404(id)
     if transaction.author != current_user:
         return jsonify({"message": "Unauthorized", "status": "error"}), 403
@@ -135,16 +131,18 @@ def edit_transaction(current_user, id):  # <-- current_user, id
         })
 
     if request.method == 'POST':
-        data = request.get_json()
-        transaction.amount = data.get('amount')
-        transaction.category = data.get('category').strip().title()
-        transaction.type = data.get('type')
-        if data.get('date'):
-             transaction.date_posted = datetime.strptime(data.get('date'), '%Y-%m-%d')
+        json_data = request.get_json()
+        try:
+            # We pass instance=transaction so Marshmallow updates the existing record directly!
+            # partial=True allows the user to update just one field (like only amount) if they want.
+            transaction_schema.load(json_data, instance=transaction, partial=True)
 
-        db.session.commit()
-        return jsonify({"message": "Transaction Updated!", "status": "success"}), 200
-
+            db.session.commit()
+            return jsonify({"message": "Transaction Updated!", "status": "success"}), 200
+            
+        except ValidationError as err:
+            return jsonify({"message": "Validation failed", "errors": err.messages, "status": "error"}), 400
+           
 # ✅ 5. EXPORT PDF
 @transactions_bp.route('/export_pdf')
 @token_required
