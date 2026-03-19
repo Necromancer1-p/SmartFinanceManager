@@ -7,58 +7,48 @@ import {
   BarElement, Title, Tooltip, Legend, ArcElement, Filler
 } from 'chart.js';
 import config from '../config'; // ✅ Import Config
+import { useQuery } from '@tanstack/react-query';
 
 // Register Chart Components
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend, ArcElement, Filler);
 
 function Dashboard() {
-  const [data, setData] = useState(null);
+  // We keep the filter states, but remove the 'data' state!
   const [page, setPage] = useState(1);
   const [activeTab, setActiveTab] = useState('overview'); 
-  
-  // Filters
   const [query, setQuery] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   
-  // Theme State
   const [chartTextColor, setChartTextColor] = useState('#333');
   const [chartGridColor, setChartGridColor] = useState('rgba(0,0,0,0.1)');
-
   const navigate = useNavigate();
 
-  // 1. Fetch Data
-
-  const fetchData = async (pageNum = 1) => {
-    try {
-
-        const res = await axios.get(`${config.API_URL}/dashboard`, {
-            params: { page: pageNum, q: query, start_date: startDate, end_date: endDate },
-            withCredentials: true // ✅ Cookies send karein
-        });
-
-        setData(res.data);
-        setPage(res.data.pagination.current_page);
-    } catch (err) {
-        console.error("Error fetching dashboard:", err);
-    }
+  // ✅ 1. Define the fetching logic separately
+  const fetchDashboardData = async () => {
+      const res = await axios.get(`${config.API_URL}/dashboard`, {
+          params: { page, q: query, start_date: startDate, end_date: endDate }
+      });
+      return res.data;
   };
 
-  useEffect(() => { fetchData(1); }, [query, startDate, endDate]); 
+  // ✅ 2. Use React Query! This single hook does EVERYTHING.
+  const { data, isLoading, refetch } = useQuery({
+      queryKey: ['dashboard', page, query, startDate, endDate], // Whenever these change, it auto-fetches!
+      queryFn: fetchDashboardData,
+  });
 
-  // 2. Handle Deletion
+  // ✅ 3. Update handleDelete to refresh data tension-free
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this?")) return;
     try {
-        
-        await axios.post(`${config.API_URL}/delete/${id}`, {}, {
-            withCredentials: true // ✅ Cookies send karein
-        });
-        fetchData(page); 
+        await axios.post(`${config.API_URL}/delete/${id}`);
+        refetch(); // Automatically refreshes the dashboard data
     } catch (err) {
         alert("Error deleting transaction");
     }
   };
+
 
   // 3. Handle PDF Export
   const handleExportPDF = async () => {
@@ -118,7 +108,8 @@ function Dashboard() {
     return () => observer.disconnect();
   }, []);
 
-  if (!data) return (
+// React Query gives us a proper isLoading variable directly!
+  if (isLoading || !data) return (
     <div className="d-flex flex-column justify-content-center align-items-center vh-100">
         <div className="spinner-border text-primary" style={{width: '3rem', height: '3rem'}} role="status">
             <span className="visually-hidden">Loading...</span>
@@ -282,7 +273,7 @@ function Dashboard() {
               <input type="date" className="form-control" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
             </div>
             <div className="col-md-2">
-                <button className="btn btn-secondary w-100" onClick={() => fetchData(1)}>Filter</button>
+                <button className="btn btn-secondary w-100" onClick={() => setPage(1)}>Filter</button>
             </div>
           </div>
 
@@ -320,9 +311,9 @@ function Dashboard() {
           </div>
 
           <div className="d-flex justify-content-center gap-2 mt-3">
-            <button className="btn btn-sm btn-outline-primary" disabled={page === 1} onClick={() => fetchData(page - 1)}>Previous</button>
+            <button className="btn btn-sm btn-outline-primary" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
             <span className="align-self-center small">Page {data.pagination.current_page} of {data.pagination.total_pages}</span>
-            <button className="btn btn-sm btn-outline-primary" disabled={page === data.pagination.total_pages} onClick={() => fetchData(page + 1)}>Next</button>
+            <button className="btn btn-sm btn-outline-primary" disabled={page === data.pagination.total_pages} onClick={() => setPage(page + 1)}>Next</button>
           </div>
         </div>
         
