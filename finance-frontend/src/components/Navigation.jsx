@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Navbar, Nav, Container, Button } from 'react-bootstrap';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
@@ -6,6 +6,7 @@ import config from '../config'; // ✅ Import Config
 
 function Navigation() {
   const navigate = useNavigate();
+  const location = useLocation(); // Force re-render on navigation to update login state
   const user = localStorage.getItem('username');
   
   const [theme, setTheme] = useState(localStorage.getItem('theme') || 'light');

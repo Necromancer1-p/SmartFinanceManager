@@ -1,9 +1,11 @@
-from flask_marshmallow import Marshmallow
 from flask_migrate import Migrate
 from flask import Flask, jsonify
 from flask_cors import CORS
-from extensions import db
+from extensions import db, ma
 from dotenv import load_dotenv
+from marshmallow import ValidationError
+from sqlalchemy.exc import SQLAlchemyError
+from werkzeug.exceptions import HTTPException
 import os
 import secrets
 from routes.auth import auth_bp
@@ -38,13 +40,28 @@ CORS(app, origins=[
 
 # --- 3. INITIALIZE EXTENSIONS (Strict Order) ---
 db.init_app(app)             # 1st: Database
-ma = Marshmallow(app)        # 2nd: Marshmallow (after db)
+ma.init_app(app)             # 2nd: Marshmallow (after db)
 migrate = Migrate(app, db)   # 3rd: Migrate
 
 # --- 4. REGISTER BLUEPRINTS ---
 app.register_blueprint(auth_bp)
 app.register_blueprint(transactions_bp)
 app.register_blueprint(main_bp)
+
+# --- 5. GLOBAL ERROR HANDLERS ---
+@app.errorhandler(ValidationError)
+def handle_validation_error(err):
+    return jsonify({"message": "Validation failed", "errors": err.messages, "status": "error"}), 400
+
+@app.errorhandler(HTTPException)
+def handle_http_exception(err):
+    return jsonify({"message": err.description, "status": "error"}), err.code
+
+@app.errorhandler(SQLAlchemyError)
+def handle_db_error(err):
+    db.session.rollback()
+    return jsonify({"message": "A database error occurred.", "status": "error"}), 500
+
 
 
 if __name__ == '__main__':

@@ -12,6 +12,17 @@ function OverviewCharts({ data, chartTextColor, chartGridColor }) {
     }
   };
 
+  const doughnutOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: { color: chartTextColor }
+      }
+    }
+  };
+
   // 2. Data for Doughnut Chart
   const expenseChartData = {
     labels: data.expense_chart.labels,
@@ -42,7 +53,7 @@ function OverviewCharts({ data, chartTextColor, chartGridColor }) {
                 <h5 className="text-center mb-3">Expense Breakdown</h5>
                 <div style={{ height: '300px' }}>
                     {data.expense_chart.values.length > 0 ? (
-                        <Doughnut data={expenseChartData} options={{ ...commonOptions, plugins: { legend: { position: 'bottom', labels: { color: chartTextColor } } } }} />
+                        <Doughnut data={expenseChartData} options={doughnutOptions} />
                     ) : <p className="text-center mt-5 opacity-50">No expenses yet.</p>}
                 </div>
             </div>

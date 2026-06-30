@@ -1,4 +1,4 @@
-from app import ma
+from extensions import ma
 from models import Transaction
 from marshmallow import fields, validate
 
@@ -21,4 +21,9 @@ class TransactionSchema(ma.SQLAlchemyAutoSchema):
         required=True, 
         validate=validate.OneOf(["Income", "Expense"], error="Type must be exactly 'Income' or 'Expense'.")
     )
-    date = fields.Date(required=True, error_messages={"invalid": "Kindly provide a valid date format (YYYY-MM-DD)."})
+    date_posted = fields.DateTime(
+        required=True, 
+        data_key="date", 
+        format="%Y-%m-%d", 
+        error_messages={"invalid": "Kindly provide a valid date format (YYYY-MM-DD)."}
+    )

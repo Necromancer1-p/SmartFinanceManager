@@ -40,7 +40,7 @@ function TransactionTable({ data, chartTextColor, handleDelete, page, setPage })
       <div className="d-flex justify-content-center gap-2 mt-3">
         <button className="btn btn-sm btn-outline-primary" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
         <span className="align-self-center small">Page {data.pagination.current_page} of {data.pagination.total_pages}</span>
-        <button className="btn btn-sm btn-outline-primary" disabled={page === data.pagination.total_pages} onClick={() => setPage(page + 1)}>Next</button>
+        <button className="btn btn-sm btn-outline-primary" disabled={page >= data.pagination.total_pages} onClick={() => setPage(page + 1)}>Next</button>
       </div>
     </>
   );
