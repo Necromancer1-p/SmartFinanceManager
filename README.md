@@ -11,7 +11,7 @@ Built with a **modular architecture** (Flask Blueprints), it ensures code scalab
 
 ### ✨ Key Features
 
-* **🔐 Secure Authentication**: User registration and login system with hashed passwords (BCrypt).
+* **🔐 Secure Authentication**: User registration and login system with hashed passwords (`pbkdf2:sha256` via Werkzeug) and HTTP-only JWT cookies.
 * **📊 Interactive Dashboard**:
     * **Expense Breakdown**: Doughnut charts to see where money goes.
     * **Trend Analysis**: Line charts to track daily spending habits.
@@ -28,8 +28,9 @@ Built with a **modular architecture** (Flask Blueprints), it ensures code scalab
 
 ### **Backend (Python/Flask)**
 * **Framework**: Flask (Modularized with Blueprints)
-* **Database**: SQLite with SQLAlchemy ORM
-* **Authentication**: Flask-Login & Werkzeug Security
+* **Database**: SQLite (dev) / PostgreSQL (prod) with SQLAlchemy ORM & Flask-Migrate
+* **Authentication**: PyJWT (HTTP-only cookies) & Werkzeug Security
+* **Validation**: Marshmallow & Flask-Marshmallow
 * **Reports**: `xhtml2pdf` (PDF) & `csv` module (Excel)
 
 ### **Frontend (React + Vite)**
@@ -67,7 +68,7 @@ Follow these steps to run the project locally on your machine.
 
 3.  **Install dependencies**
     ```bash
-    pip install flask flask-sqlalchemy flask-login flask-cors xhtml2pdf python-dotenv pillow
+    pip install -r requirements.txt
     ```
 
 4.  **Configure Environment Variables**

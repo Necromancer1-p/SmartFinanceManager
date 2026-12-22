@@ -25,8 +25,8 @@ function AddTransaction() {
       // ✅ CREATE COPY & CLEAN CATEGORY
       const payload = { ...formData };
       
-      // Ye line Magic hai: Sirf Alphabets aur Space rakhegi, Emojis hata degi
-      payload.category = payload.category.replace(/[^a-zA-Z\s]/g, '').trim();
+      // Strip emojis/unsupported symbols while keeping letters, digits, spaces, and basic punctuation
+      payload.category = payload.category.replace(/[^\w\s&/.-]/g, '').trim();
 
       // ✅ Use config.API_URL
       const res = await axios.post(`${config.API_URL}/add`, payload, { withCredentials: true }); // Note: Send 'payload' instead of 'formData'
@@ -37,7 +37,9 @@ function AddTransaction() {
       }
     } catch (err) {
       console.error(err);
-      setError('Error adding transaction. Please try again.');
+      const errors = err.response?.data?.errors;
+      const firstError = errors ? Object.values(errors).flat()[0] : null;
+      setError(firstError || err.response?.data?.message || 'Error adding transaction. Please try again.');
     }
   };
 

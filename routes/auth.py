@@ -9,6 +9,22 @@ from functools import wraps
 
 auth_bp = Blueprint('auth', __name__)
 
+def _get_user_from_token_data(data):
+    """Look up User from decoded JWT payload, preferring user_id with email fallback."""
+    if 'user_id' in data:
+        return User.query.get(data['user_id'])
+    if 'email' in data:
+        return User.query.filter_by(email=data['email']).first()
+    return None
+
+def _cookie_options():
+    """Return environment-aware cookie security attributes."""
+    return {
+        'httponly': True,
+        'secure': current_app.config.get('SESSION_COOKIE_SECURE', False),
+        'samesite': current_app.config.get('SESSION_COOKIE_SAMESITE', 'Lax'),
+    }
+
 # ✅ 1. SECURITY GUARD (Token Checker Decorator)
 def token_required(f):
     @wraps(f)
@@ -22,7 +38,9 @@ def token_required(f):
         try:
             # Token decode karo
             data = jwt.decode(token, current_app.config['SECRET_KEY'], algorithms=["HS256"])
-            current_user = User.query.filter_by(email=data['email']).first()
+            current_user = _get_user_from_token_data(data)
+            if not current_user:
+                return jsonify({'message': 'User not found!'}), 401
         except:
             return jsonify({'message': 'Token is invalid!'}), 401
             
@@ -32,19 +50,32 @@ def token_required(f):
 
 @auth_bp.route('/register', methods=['POST'])
 def register():
-    data = request.get_json()
-    # ... (Register code same rahega) ...
-    if User.query.filter_by(email=data.get('email')).first():
+    data = request.get_json() or {}
+    username = (data.get('username') or '').strip()
+    email = (data.get('email') or '').strip()
+    password = data.get('password') or ''
+
+    if not username or not email or not password:
+        return jsonify({"message": "Username, email, and password are required.", "status": "error"}), 400
+    if len(username) > 20:
+        return jsonify({"message": "Username must be 20 characters or fewer.", "status": "error"}), 400
+    if len(email) > 120:
+        return jsonify({"message": "Email must be 120 characters or fewer.", "status": "error"}), 400
+
+    if User.query.filter_by(email=email).first():
         return jsonify({"message": "Email already registered!", "status": "error"}), 400
-    
-    hashed_password = generate_password_hash(data.get('password'), method='pbkdf2:sha256')
-    new_user = User(username=data.get('username'), email=data.get('email'), password=hashed_password)
-    
+    if User.query.filter_by(username=username).first():
+        return jsonify({"message": "Username already taken!", "status": "error"}), 400
+
+    hashed_password = generate_password_hash(password, method='pbkdf2:sha256')
+    new_user = User(username=username, email=email, password=hashed_password)
+
     try:
         db.session.add(new_user)
         db.session.commit()
         return jsonify({"message": "Account created! Please login.", "status": "success"}), 201
     except Exception as e:
+        db.session.rollback()
         return jsonify({"message": str(e), "status": "error"}), 500
 
 # ✅ 2. LOGIN ROUTE (Token Generator)
@@ -56,13 +87,13 @@ def login():
     if user and check_password_hash(user.password, data.get('password')):
         # 1. Access Token (Expiring in 15 Minutes)
         access_token = jwt.encode({
-            'email': user.email,
+            'user_id': user.id,
             'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=15)
         }, current_app.config['SECRET_KEY'], algorithm="HS256")
 
         # 2. Refresh Token (Expiring in 7 Days)
         refresh_token = jwt.encode({
-            'email': user.email,
+            'user_id': user.id,
             'exp': datetime.datetime.utcnow() + datetime.timedelta(days=7)
         }, current_app.config['SECRET_KEY'], algorithm="HS256")
 
@@ -72,11 +103,13 @@ def login():
             "user": {"username": user.username, "email": user.email}
         }))
         
+        cookie_opts = _cookie_options()
+
         # Set both cookies
-        resp.set_cookie('access_token', access_token, httponly=True, secure=True, samesite='None')
+        resp.set_cookie('access_token', access_token, **cookie_opts)
         
         # Only send refresh token to the /refresh endpoint for extra security
-        resp.set_cookie('refresh_token', refresh_token, httponly=True, secure=True, samesite='None', path='/refresh')
+        resp.set_cookie('refresh_token', refresh_token, path='/refresh', **cookie_opts)
         
         return resp, 200
     else:
@@ -94,15 +127,18 @@ def refresh():
     try:
         # Decode refresh token
         data = jwt.decode(refresh_token, current_app.config['SECRET_KEY'], algorithms=["HS256"])
-        
+        user = _get_user_from_token_data(data)
+        if not user:
+            return jsonify({'message': 'User not found!'}), 401
+
         # Issue a brand new Access Token for another 15 mins
         new_access_token = jwt.encode({
-            'email': data['email'],
+            'user_id': user.id,
             'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=15)
         }, current_app.config['SECRET_KEY'], algorithm="HS256")
         
         resp = make_response(jsonify({"message": "Token refreshed successfully", "status": "success"}))
-        resp.set_cookie('access_token', new_access_token, httponly=True, secure=True, samesite='None')
+        resp.set_cookie('access_token', new_access_token, **_cookie_options())
         return resp, 200
         
     except jwt.ExpiredSignatureError:
@@ -113,7 +149,8 @@ def refresh():
 
 @auth_bp.route('/logout', methods=['POST'])
 def logout():
+    cookie_opts = _cookie_options()
     resp = make_response(jsonify({"message": "Logged out", "status": "success"}))
-    resp.set_cookie('access_token', '', expires=0) # Cookie delete ho jayegi
-    resp.set_cookie('refresh_token', '', expires=0, path='/refresh') # Delete refresh cookie too
+    resp.set_cookie('access_token', '', expires=0, **cookie_opts)
+    resp.set_cookie('refresh_token', '', expires=0, path='/refresh', **cookie_opts)
     return resp
