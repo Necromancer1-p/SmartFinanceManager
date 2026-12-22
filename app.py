@@ -17,19 +17,30 @@ load_dotenv() # Load env variables
 app = Flask(__name__)
 
 # --- 1. CONFIGURATION ---
+is_production = bool(os.environ.get('RENDER') or os.environ.get('DATABASE_URL'))
+
 # Secret Key
-app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or secrets.token_hex(16)
+secret_key = os.environ.get('SECRET_KEY')
+if not secret_key:
+    if is_production:
+        raise RuntimeError("SECRET_KEY environment variable is required in production.")
+    app.logger.warning("SECRET_KEY not set; using temporary development key.")
+    secret_key = secrets.token_hex(16)
+app.config['SECRET_KEY'] = secret_key
 
 # ✅ DATABASE CONFIG
 database_url = os.environ.get('DATABASE_URL')
-if database_url and database_url.startswith("postgres://"):
-    database_url = database_url.replace("postgres://", "postgresql://", 1)
+if database_url:
+    if database_url.startswith("postgres://"):
+        database_url = database_url.replace("postgres://", "postgresql+psycopg://", 1)
+    elif database_url.startswith("postgresql://"):
+        database_url = database_url.replace("postgresql://", "postgresql+psycopg://", 1)
 
 app.config['SQLALCHEMY_DATABASE_URI'] = database_url or 'sqlite:///finance.db'
 
-# 🛑 NEW COOKIE FIX (Iske bina Login nahi hoga)
-app.config['SESSION_COOKIE_SAMESITE'] = 'None'
-app.config['SESSION_COOKIE_SECURE'] = True
+# Cookie settings: Secure + SameSite=None in production HTTPS, Lax in local HTTP dev
+app.config['SESSION_COOKIE_SAMESITE'] = 'None' if is_production else 'Lax'
+app.config['SESSION_COOKIE_SECURE'] = is_production
 
 # --- 2. ENABLE CORS ---
 # ✅ Remove trailing slash from Netlify URL if present

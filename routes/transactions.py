@@ -2,7 +2,7 @@ from flask import Blueprint, request, jsonify, make_response, render_template
 from extensions import db
 from models import Transaction
 from routes.auth import token_required 
-from datetime import datetime
+from datetime import datetime, timedelta
 from sqlalchemy import func
 import csv
 import io
@@ -35,10 +35,17 @@ def dashboard(current_user):
         base_query = base_query.filter(Transaction.category.ilike(f'%{search_query}%'))
     
     if start_date:
-        base_query = base_query.filter(Transaction.date_posted >= datetime.strptime(start_date, '%Y-%m-%d'))
+        try:
+            base_query = base_query.filter(Transaction.date_posted >= datetime.strptime(start_date, '%Y-%m-%d'))
+        except ValueError:
+            return jsonify({"message": "Invalid start_date format. Use YYYY-MM-DD.", "status": "error"}), 400
         
     if end_date:
-        base_query = base_query.filter(Transaction.date_posted <= datetime.strptime(end_date, '%Y-%m-%d'))
+        try:
+            end_dt = datetime.strptime(end_date, '%Y-%m-%d') + timedelta(days=1)
+            base_query = base_query.filter(Transaction.date_posted < end_dt)
+        except ValueError:
+            return jsonify({"message": "Invalid end_date format. Use YYYY-MM-DD.", "status": "error"}), 400
 
     total_income = base_query.filter_by(type='Income').with_entities(func.sum(Transaction.amount)).scalar() or 0
     total_expense = base_query.filter_by(type='Expense').with_entities(func.sum(Transaction.amount)).scalar() or 0
@@ -49,7 +56,7 @@ def dashboard(current_user):
     values = [float(row[1]) for row in expense_groups]
 
     trend_groups = base_query.filter_by(type='Expense').with_entities(func.date(Transaction.date_posted), func.sum(Transaction.amount)).group_by(func.date(Transaction.date_posted)).order_by(func.date(Transaction.date_posted)).all()
-    trend_labels = [row[0] for row in trend_groups]
+    trend_labels = [row[0].strftime('%Y-%m-%d') if hasattr(row[0], 'strftime') else str(row[0]) for row in trend_groups]
     trend_values = [float(row[1]) for row in trend_groups]
 
     pagination = base_query.order_by(Transaction.date_posted.desc()).paginate(page=page, per_page=per_page)

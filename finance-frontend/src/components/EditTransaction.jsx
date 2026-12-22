@@ -38,8 +38,8 @@ function EditTransaction() {
       // ✅ CREATE COPY & CLEAN CATEGORY
       const payload = { ...formData };
       
-      // Clean Emoji here too
-      payload.category = payload.category.replace(/[^a-zA-Z\s]/g, '').trim();
+      // Strip emojis/unsupported symbols while keeping letters, digits, spaces, and basic punctuation
+      payload.category = payload.category.replace(/[^\w\s&/.-]/g, '').trim();
 
       // ✅ Use config.API_URL
       await axios.post(`${config.API_URL}/edit/${id}`, payload, { withCredentials: true });
@@ -47,7 +47,9 @@ function EditTransaction() {
       alert('Transaction Updated! ✅');
       navigate('/dashboard');
     } catch (err) {
-      alert('Error updating transaction');
+      const errors = err.response?.data?.errors;
+      const firstError = errors ? Object.values(errors).flat()[0] : null;
+      alert(firstError || err.response?.data?.message || 'Error updating transaction');
     }
   };
 

@@ -11,11 +11,11 @@ class TransactionSchema(ma.SQLAlchemyAutoSchema):
     # Here we define our strict rules:
     amount = fields.Float(
         required=True, 
-        validate=validate.Range(min=0.01, error="Amount must be strictly greater than zero!")
+        validate=validate.Range(min=0.01, max=99999999.99, error="Amount must be between 0.01 and 99,999,999.99.")
     )
     category = fields.String(
         required=True, 
-        validate=validate.Length(min=2, error="Category name is too short.")
+        validate=validate.Length(min=2, max=50, error="Category name must be between 2 and 50 characters.")
     )
     type = fields.String(
         required=True, 

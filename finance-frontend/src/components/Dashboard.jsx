@@ -3,7 +3,7 @@ import OverviewCharts from './OverviewCharts';
 import TrendChart from './TrendChart';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, 
   BarElement, Title, Tooltip, Legend, ArcElement, Filler
@@ -24,7 +24,6 @@ function Dashboard() {
   
   const [chartTextColor, setChartTextColor] = useState('#333');
   const [chartGridColor, setChartGridColor] = useState('rgba(0,0,0,0.1)');
-  const navigate = useNavigate();
 
   // ✅ 1. Define the fetching logic separately
   const fetchDashboardData = async () => {
@@ -185,13 +184,39 @@ function Dashboard() {
         <div className="card dashboard-card shadow p-4 animate__animated animate__fadeInUp animate__delay-1s">
           <div className="d-flex justify-content-between align-items-center mb-3">
              <h4 className="fw-bold mb-0">Recent Transactions</h4>
-             <button className="btn btn-sm btn-outline-secondary" onClick={() => { setQuery(''); setStartDate(''); setEndDate(''); }}>
+             <button className="btn btn-sm btn-outline-secondary" onClick={() => { setQuery(''); setStartDate(''); setEndDate(''); setPage(1); }}>
                 Clear Filters
              </button>
           </div>
 
           <div className="row g-2 mb-3">
-             {/* ... your filter inputs stay here ... */}
+             <div className="col-md-6">
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="🔍 Search by category..."
+                  value={query}
+                  onChange={(e) => { setQuery(e.target.value); setPage(1); }}
+                />
+             </div>
+             <div className="col-md-3">
+                <input
+                  type="date"
+                  className="form-control"
+                  aria-label="Start Date"
+                  value={startDate}
+                  onChange={(e) => { setStartDate(e.target.value); setPage(1); }}
+                />
+             </div>
+             <div className="col-md-3">
+                <input
+                  type="date"
+                  className="form-control"
+                  aria-label="End Date"
+                  value={endDate}
+                  onChange={(e) => { setEndDate(e.target.value); setPage(1); }}
+                />
+             </div>
           </div>
 
           {/* The clean table component handles the rest! */}

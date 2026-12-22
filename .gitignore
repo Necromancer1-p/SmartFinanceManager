@@ -1,5 +1,8 @@
 .venv/
 venv/
-__pycache__/
+**/__pycache__/
+*.pyc
 instance/
 .env
+static/profile_pics/*
+!static/profile_pics/.gitkeep
