@@ -53,8 +53,8 @@ Follow these steps to run the project locally on your machine.
 
 1.  **Clone the repository**
     ```bash
-    git clone [https://github.com/your-username/smart-finance-manager.git](https://github.com/your-username/smart-finance-manager.git)
-    cd smart-finance-manager
+    git clone https://github.com/your-username/smart-finance-manager.git
+    cd smart-finance-manager/backend
     ```
 
 2.  **Create a virtual environment**
@@ -87,7 +87,7 @@ Follow these steps to run the project locally on your machine.
 
 1.  **Navigate to the frontend folder**
     ```bash
-    cd finance-frontend
+    cd ../frontend
     ```
 
 2.  **Install Dependencies**
