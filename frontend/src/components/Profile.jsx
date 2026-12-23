@@ -3,8 +3,11 @@ import axios from 'axios';
 import { Link } from 'react-router-dom';
 import Cropper from 'react-easy-crop'; 
 import config from '../config'; // ✅ Import Config
+import { formatINR } from '../utils/formatters';
+import { useToast } from '../utils/toastContext';
 
 function Profile() {
+  const { showToast } = useToast();
   const [user, setUser] = useState({ username: '', email: '', image_file: '' });
   const [stats, setStats] = useState({ total_tx: 0, balance: 0, total_income: 0, total_expense: 0 });
   const [file, setFile] = useState(null); 
@@ -100,9 +103,10 @@ function Profile() {
             'Content-Type': 'multipart/form-data'
         }
       });
-      alert(res.data.message);
+      showToast(res.data.message, 'success');
     } catch (err) {
-      alert("Error updating profile.");
+      console.error('[Profile] Failed to update profile:', err);
+      showToast(err.response?.data?.message || "Error updating profile.", 'danger');
     }
   };
 
@@ -186,8 +190,8 @@ function Profile() {
                     <div className="card-body text-center">
                         <h1 className="display-5 text-warning">💰</h1>
                         <h5 className="card-title text-muted">Net Balance</h5>
-                        <h3 className={`fw-bold ${stats.balance >= 0 ? 'text-success' : 'text-danger'}`}>
-                            ₹ {stats.balance}
+                        <h3 className={`fw-bold tabular-nums ${stats.balance >= 0 ? 'text-success' : 'text-danger'}`}>
+                            {formatINR(stats.balance)}
                         </h3>
                     </div>
                 </div>
@@ -197,7 +201,7 @@ function Profile() {
                     <div className="card-body text-center">
                         <h1 className="display-5 text-success">📈</h1>
                         <h5 className="card-title text-muted">Total Income</h5>
-                        <h3 className="fw-bold text-success">₹ {stats.total_income}</h3>
+                        <h3 className="fw-bold text-success tabular-nums">{formatINR(stats.total_income)}</h3>
                     </div>
                 </div>
             </div>
@@ -206,7 +210,7 @@ function Profile() {
                     <div className="card-body text-center">
                         <h1 className="display-5 text-danger">📉</h1>
                         <h5 className="card-title text-muted">Total Spent</h5>
-                        <h3 className="fw-bold text-danger">₹ {stats.total_expense}</h3>
+                        <h3 className="fw-bold text-danger tabular-nums">{formatINR(stats.total_expense)}</h3>
                     </div>
                 </div>
             </div>

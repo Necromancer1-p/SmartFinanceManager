@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Accordion } from 'react-bootstrap';
+import { BarChart3, ShieldCheck, Zap, ArrowRight, CheckCircle2 } from 'lucide-react';
 
 function Home() {
   const [text, setText] = useState('');
@@ -66,18 +67,19 @@ function Home() {
                 
                 <div className="d-grid gap-2 d-sm-flex justify-content-sm-start">
                     {user ? (
-                        <Link to="/dashboard" className="btn btn-primary btn-lg px-5 py-3 rounded-pill shadow-lg fw-bold">
-                            Go to Dashboard ⚡
+                        <Link to="/dashboard" className="btn btn-primary btn-lg px-5 py-3 rounded-pill shadow-lg fw-bold d-inline-flex align-items-center gap-2">
+                            Go to Dashboard <ArrowRight size={18} />
                         </Link>
                     ) : (
-                        <Link to="/register" className="btn btn-primary btn-lg px-5 py-3 rounded-pill shadow-lg fw-bold">
-                            Get Started Free
+                        <Link to="/register" className="btn btn-primary btn-lg px-5 py-3 rounded-pill shadow-lg fw-bold d-inline-flex align-items-center gap-2">
+                            Get Started Free <ArrowRight size={18} />
                         </Link>
                     )}
                 </div>
                 
-                <div className="mt-4 small opacity-50">
-                    ✅ No credit card required &nbsp; • &nbsp; ✅ 100% Secure
+                <div className="mt-4 small opacity-75 d-flex align-items-center gap-3">
+                    <span className="d-inline-flex align-items-center gap-1"><CheckCircle2 size={15} className="text-success" /> No credit card required</span>
+                    <span className="d-inline-flex align-items-center gap-1"><CheckCircle2 size={15} className="text-success" /> 100% Secure</span>
                 </div>
             </div>
             
@@ -87,8 +89,7 @@ function Home() {
                     <div className="position-absolute top-0 start-0 w-100 h-100 bg-primary rounded-circle" 
                          style={{ filter: 'blur(70px)', opacity: 0.2, zIndex: -1 }}></div>
                     <img src="https://images.unsplash.com/photo-1579621970795-87facc2f976d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" 
-                         className="img-fluid rounded-4 shadow-lg animate__animated animate__pulse animate__infinite" 
-                         style={{ animationDuration: '3s' }}
+                         className="img-fluid rounded-4 shadow-lg" 
                          alt="Finance Hero" />
                 </div>
             </div>
@@ -98,9 +99,9 @@ function Home() {
         <div className="row g-4 py-5 row-cols-1 row-cols-md-3">
             <div className="col animate__animated animate__fadeInUp animate__delay-1s">
                 <div className="card h-100 feature-card p-4">
-                    <div className="mb-3 rounded-circle d-inline-flex align-items-center justify-content-center" 
+                    <div className="mb-3 rounded-circle d-inline-flex align-items-center justify-content-center text-primary" 
                          style={{ width: '60px', height: '60px', background: 'var(--feature-icon-bg)' }}>
-                        <span className="fs-2">📊</span>
+                        <BarChart3 size={28} />
                     </div>
                     <h3 className="fw-bold">Smart Analytics</h3>
                     <p className="opacity-75">Visual charts that break down your spending habits. See exactly where every rupee goes.</p>
@@ -109,23 +110,23 @@ function Home() {
             
             <div className="col animate__animated animate__fadeInUp animate__delay-2s">
                 <div className="card h-100 feature-card p-4">
-                    <div className="mb-3 rounded-circle d-inline-flex align-items-center justify-content-center" 
+                    <div className="mb-3 rounded-circle d-inline-flex align-items-center justify-content-center text-primary" 
                          style={{ width: '60px', height: '60px', background: 'var(--feature-icon-bg)' }}>
-                        <span className="fs-2">🔒</span>
+                        <ShieldCheck size={28} />
                     </div>
                     <h3 className="fw-bold">Bank-Grade Security</h3>
-                    <p className="opacity-75">Your data is encrypted with AES-256 standards. We prioritize your privacy above all.</p>
+                    <p className="opacity-75">Your data is encrypted and protected with HTTP-only JWT cookies and email verification.</p>
                 </div>
             </div>
             
             <div className="col animate__animated animate__fadeInUp animate__delay-3s">
                 <div className="card h-100 feature-card p-4">
-                    <div className="mb-3 rounded-circle d-inline-flex align-items-center justify-content-center" 
+                    <div className="mb-3 rounded-circle d-inline-flex align-items-center justify-content-center text-primary" 
                          style={{ width: '60px', height: '60px', background: 'var(--feature-icon-bg)' }}>
-                        <span className="fs-2">⚡</span>
+                        <Zap size={28} />
                     </div>
                     <h3 className="fw-bold">Real-Time Sync</h3>
-                    <p className="opacity-75">Add a transaction and see your balance update instantly. No delays, no confusion.</p>
+                    <p className="opacity-75">Add a transaction and see your balance update instantly. Export PDF or CSV anytime.</p>
                 </div>
             </div>
         </div>

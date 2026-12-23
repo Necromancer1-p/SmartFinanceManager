@@ -1,11 +1,21 @@
 import { Doughnut, Bar } from 'react-chartjs-2';
+import { formatINR } from '../utils/formatters';
 
 function OverviewCharts({ data, chartTextColor, chartGridColor }) {
+  const currencyTooltip = {
+    callbacks: {
+      label: (ctx) => `${ctx.dataset.label || ctx.label}: ${formatINR(ctx.raw)}`
+    }
+  };
+
   // 1. Chart Options
   const commonOptions = {
     responsive: true,
     maintainAspectRatio: false,
-    plugins: { legend: { labels: { color: chartTextColor } } },
+    plugins: {
+      legend: { labels: { color: chartTextColor } },
+      tooltip: currencyTooltip
+    },
     scales: {
       x: { ticks: { color: chartTextColor }, grid: { display: false } },
       y: { ticks: { color: chartTextColor }, grid: { color: chartGridColor } }
@@ -15,11 +25,13 @@ function OverviewCharts({ data, chartTextColor, chartGridColor }) {
   const doughnutOptions = {
     responsive: true,
     maintainAspectRatio: false,
+    cutout: '70%',
     plugins: {
       legend: {
         position: 'bottom',
         labels: { color: chartTextColor }
-      }
+      },
+      tooltip: currencyTooltip
     }
   };
 
@@ -28,7 +40,7 @@ function OverviewCharts({ data, chartTextColor, chartGridColor }) {
     labels: data.expense_chart.labels,
     datasets: [{
       data: data.expense_chart.values,
-      backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'],
+      backgroundColor: ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#8b5cf6', '#06b6d4'],
       borderColor: chartGridColor,
       borderWidth: 1
     }]
@@ -38,11 +50,12 @@ function OverviewCharts({ data, chartTextColor, chartGridColor }) {
   const comparisonChartData = {
     labels: ['Income', 'Expense'],
     datasets: [{
-      label: 'Amount (₹)',
+      label: 'Amount',
       data: [data.total_income, data.total_expense],
-      backgroundColor: ['#2ecc71', '#e74c3c'],
-      borderColor: ['#27ae60', '#c0392b'],
-      borderWidth: 1
+      backgroundColor: ['#10b981', '#ef4444'],
+      borderColor: ['#059669', '#dc2626'],
+      borderWidth: 1,
+      borderRadius: 8
     }]
   };
 

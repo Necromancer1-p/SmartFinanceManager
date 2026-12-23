@@ -2,10 +2,12 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import config from '../config'; // ✅ Import Config
+import { useToast } from '../utils/toastContext';
 
 function EditTransaction() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { showToast } = useToast();
   
   const [formData, setFormData] = useState({
     amount: '',
@@ -21,12 +23,13 @@ function EditTransaction() {
         const res = await axios.get(`${config.API_URL}/edit/${id}`, { withCredentials: true });
         setFormData(res.data);
       } catch (err) {
-        alert("Error loading transaction!");
+        console.error(`[EditTransaction] Failed to load transaction ${id}:`, err);
+        showToast('Error loading transaction!', 'danger');
         navigate('/dashboard');
       }
     };
     fetchData();
-  }, [id, navigate]);
+  }, [id, navigate, showToast]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -44,12 +47,13 @@ function EditTransaction() {
       // ✅ Use config.API_URL
       await axios.post(`${config.API_URL}/edit/${id}`, payload, { withCredentials: true });
       
-      alert('Transaction Updated! ✅');
+      showToast('Transaction Updated!', 'success');
       navigate('/dashboard');
     } catch (err) {
+      console.error(`[EditTransaction] Failed to update transaction ${id}:`, err);
       const errors = err.response?.data?.errors;
       const firstError = errors ? Object.values(errors).flat()[0] : null;
-      alert(firstError || err.response?.data?.message || 'Error updating transaction');
+      showToast(firstError || err.response?.data?.message || 'Error updating transaction', 'danger');
     }
   };
 
