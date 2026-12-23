@@ -1,17 +1,24 @@
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { Modal, Button } from 'react-bootstrap';
+import { Trash2 } from 'lucide-react';
 import Cropper from 'react-easy-crop'; 
 import config from '../config'; // ✅ Import Config
 import { formatINR } from '../utils/formatters';
 import { useToast } from '../utils/toastContext';
 
 function Profile() {
+  const navigate = useNavigate();
   const { showToast } = useToast();
   const [user, setUser] = useState({ username: '', email: '', image_file: '' });
   const [stats, setStats] = useState({ total_tx: 0, balance: 0, total_income: 0, total_expense: 0 });
   const [file, setFile] = useState(null); 
   const [password, setPassword] = useState('');
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteError, setDeleteError] = useState('');
+  const [deleting, setDeleting] = useState(false);
   
   // --- CROPPING STATE ---
   const [imageSrc, setImageSrc] = useState(null); 
@@ -306,11 +313,81 @@ function Profile() {
                                 </button>
                             </div>
                         </form>
+
+                        <div className="mt-5 p-3 rounded-3 border border-danger border-opacity-50" style={{ background: 'rgba(220, 53, 69, 0.05)' }}>
+                            <div className="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                <div>
+                                    <h6 className="text-uppercase text-danger fw-bold mb-1 small">Danger Zone</h6>
+                                    <p className="small text-muted mb-0">
+                                        Permanently delete your account and all transaction history. This cannot be undone.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    className="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-2 fw-semibold"
+                                    onClick={() => { setDeletePassword(''); setDeleteError(''); setShowDeleteModal(true); }}
+                                >
+                                    <Trash2 size={15} /> Delete Account
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
       </div>
+
+      <Modal show={showDeleteModal} onHide={() => setShowDeleteModal(false)} centered>
+        <Modal.Header closeButton>
+          <Modal.Title className="fw-bold text-danger">Delete Account Permanently</Modal.Title>
+        </Modal.Header>
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setDeleteError('');
+            setDeleting(true);
+            try {
+              await axios.delete(`${config.API_URL}/profile`, {
+                data: { password: deletePassword },
+                withCredentials: true,
+              });
+              localStorage.removeItem('username');
+              setShowDeleteModal(false);
+              showToast('Your account has been permanently deleted.', 'info');
+              navigate('/register');
+            } catch (err) {
+              console.error('[Profile] Failed to delete account:', err);
+              setDeleteError(err.response?.data?.message || 'Failed to delete account.');
+            } finally {
+              setDeleting(false);
+            }
+          }}
+        >
+          <Modal.Body>
+            <p className="small text-muted">
+              This will permanently erase your profile, uploaded picture, and all transactions. Enter your password to confirm.
+            </p>
+            {deleteError && <div className="alert alert-danger small py-2">{deleteError}</div>}
+            <label className="form-label small fw-bold">Current Password</label>
+            <input
+              type="password"
+              className="form-control"
+              placeholder="Enter your password"
+              value={deletePassword}
+              onChange={(e) => setDeletePassword(e.target.value)}
+              required
+            />
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="light" onClick={() => setShowDeleteModal(false)} disabled={deleting}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="danger" disabled={deleting}>
+              {deleting ? 'Deleting...' : 'Delete My Account'}
+            </Button>
+          </Modal.Footer>
+        </form>
+      </Modal>
     </>
   );
 }
