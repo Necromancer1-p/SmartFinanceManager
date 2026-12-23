@@ -2,9 +2,11 @@ import { useState } from 'react';
 import axios from 'axios';
 import { useNavigate, Link } from 'react-router-dom';
 import config from '../config'; // ✅ Import Config
+import { useToast } from '../utils/toastContext';
 
 function AddTransaction() {
   const navigate = useNavigate();
+  const { showToast } = useToast();
   
   const [formData, setFormData] = useState({
     amount: '',
@@ -32,7 +34,7 @@ function AddTransaction() {
       const res = await axios.post(`${config.API_URL}/add`, payload, { withCredentials: true }); // Note: Send 'payload' instead of 'formData'
       
       if (res.data.status === 'success') {
-        alert('Transaction Added Successfully! ✅');
+        showToast('Transaction Added Successfully!', 'success');
         navigate('/dashboard');
       }
     } catch (err) {

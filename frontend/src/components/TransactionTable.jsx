@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
+import { Pencil, Trash2 } from 'lucide-react';
+import { formatINR } from '../utils/formatters';
 
-function TransactionTable({ data, chartTextColor, handleDelete, page, setPage }) {
+function TransactionTable({ data, chartTextColor, onEdit, handleDelete, page, setPage }) {
   return (
     <>
       <div className="table-responsive">
@@ -17,15 +19,25 @@ function TransactionTable({ data, chartTextColor, handleDelete, page, setPage })
           <tbody>
               {data.transactions.map((t) => (
               <tr key={t.id}>
-                  <td>{t.date}</td>
-                  <td>{t.category}</td>
+                  <td className="tabular-nums">{t.date}</td>
+                  <td className="fw-medium">{t.category}</td>
                   <td>
-                    <span className={`badge ${t.type === 'Income' ? 'bg-success' : 'bg-danger'}`}>{t.type}</span>
+                    <span className={`badge rounded-pill ${t.type === 'Income' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}`}>{t.type}</span>
                   </td>
-                  <td className="fw-bold">₹ {t.amount}</td>
+                  <td className="fw-bold tabular-nums">{formatINR(t.amount)}</td>
                   <td>
-                  <Link to={`/edit/${t.id}`} className="btn btn-sm btn-outline-warning me-2">✏️</Link>
-                  <button onClick={() => handleDelete(t.id)} className="btn btn-sm btn-outline-danger">🗑️</button>
+                  {onEdit ? (
+                    <button onClick={() => onEdit(t)} className="btn btn-sm btn-outline-warning me-2 d-inline-flex align-items-center" aria-label="Edit transaction">
+                      <Pencil size={15} />
+                    </button>
+                  ) : (
+                    <Link to={`/edit/${t.id}`} className="btn btn-sm btn-outline-warning me-2 d-inline-flex align-items-center" aria-label="Edit transaction">
+                      <Pencil size={15} />
+                    </Link>
+                  )}
+                  <button onClick={() => handleDelete(t.id)} className="btn btn-sm btn-outline-danger d-inline-flex align-items-center" aria-label="Delete transaction">
+                    <Trash2 size={15} />
+                  </button>
                   </td>
               </tr>
               ))}

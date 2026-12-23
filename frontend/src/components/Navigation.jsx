@@ -1,12 +1,13 @@
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { Navbar, Nav, Container, Button } from 'react-bootstrap';
+import { Wallet, Sun, Moon, LogOut } from 'lucide-react';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import config from '../config'; // ✅ Import Config
 
 function Navigation() {
   const navigate = useNavigate();
-  const location = useLocation(); // Force re-render on navigation to update login state
+  useLocation(); // Force re-render on navigation to update login state
   const user = localStorage.getItem('username');
   
   const [theme, setTheme] = useState(localStorage.getItem('theme') || 'light');
@@ -36,8 +37,8 @@ function Navigation() {
   return (
     <Navbar variant="dark" expand="lg" className="navbar-custom sticky-top">
       <Container>
-        <Navbar.Brand as={Link} to="/" className="fw-bold">
-          💰 Smart Finance
+        <Navbar.Brand as={Link} to="/" className="fw-bold d-inline-flex align-items-center gap-2">
+          <Wallet size={22} /> Smart Finance
         </Navbar.Brand>
         
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
@@ -47,15 +48,17 @@ function Navigation() {
             <Button 
                 variant="outline-light" 
                 size="sm" 
-                className="rounded-circle me-3" 
+                className="rounded-circle me-3 d-inline-flex align-items-center justify-content-center" 
+                style={{ width: '34px', height: '34px' }}
                 onClick={toggleTheme}
+                aria-label="Toggle theme"
             >
-                {theme === 'dark' ? '☀️' : '🌙'}
+                {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
             </Button>
 
             {!user ? (
               <>
-                <Nav.Link as={Link} to="/login">Login</Nav.Link>
+                <Nav.Link as={NavLink} to="/login">Login</Nav.Link>
                 
                 <Link 
                   to="/register" 
@@ -66,11 +69,10 @@ function Navigation() {
               </>
             ) : (
               <>
-
-                <Nav.Link as={Link} to="/dashboard">Dashboard</Nav.Link>
-                <Nav.Link as={Link} to="/profile">Profile</Nav.Link>
-                <Button variant="outline-light" size="sm" onClick={handleLogout} className="ms-2">
-                  Logout
+                <Nav.Link as={NavLink} to="/dashboard">Dashboard</Nav.Link>
+                <Nav.Link as={NavLink} to="/profile">Profile</Nav.Link>
+                <Button variant="outline-light" size="sm" onClick={handleLogout} className="ms-2 d-inline-flex align-items-center gap-1 rounded-pill px-3">
+                  <LogOut size={14} /> Logout
                 </Button>
               </>
             )}

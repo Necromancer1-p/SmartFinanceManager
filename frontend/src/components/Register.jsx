@@ -1,7 +1,22 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import config from '../config'; // ✅ Import Config
+
+function getPasswordStrength(password) {
+  if (!password) return { label: '', color: '', percent: 0 };
+  let score = 0;
+  if (password.length >= 8) score++;
+  if (/[A-Z]/.test(password)) score++;
+  if (/[0-9]/.test(password)) score++;
+  if (/[^A-Za-z0-9]/.test(password)) score++;
+
+  if (score <= 1) return { label: 'Weak', color: 'danger', percent: 25 };
+  if (score === 2) return { label: 'Fair', color: 'warning', percent: 50 };
+  if (score === 3) return { label: 'Good', color: 'info', percent: 75 };
+  return { label: 'Strong', color: 'success', percent: 100 };
+}
 
 function Register() {
   const [formData, setFormData] = useState({
@@ -9,8 +24,10 @@ function Register() {
     email: '',
     password: ''
   });
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const strength = getPasswordStrength(formData.password);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -27,6 +44,7 @@ function Register() {
         setSuccess(res.data.message);
       }
     } catch (err) {
+      console.error('[Register] Registration failed:', err);
       if (err.response) {
         setError(err.response.data.message);
       } else {
@@ -89,9 +107,27 @@ function Register() {
                     <label className="form-label small fw-bold text-uppercase opacity-75">Password</label>
                     <div className="input-group input-group-lg">
                         <span className="input-group-text login-input-group-text px-3"><i className="opacity-50">🔑</i></span>
-                        <input type="password" name="password" className="form-control login-input ps-1" 
+                        <input type={showPassword ? 'text' : 'password'} name="password" className="form-control login-input ps-1" 
                             placeholder="Create a strong password" value={formData.password} onChange={handleChange} required />
+                        <button
+                            type="button"
+                            className="btn btn-outline-secondary border-0"
+                            onClick={() => setShowPassword((prev) => !prev)}
+                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        >
+                            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </button>
                     </div>
+                    {formData.password && (
+                      <div className="mt-2">
+                        <div className="progress" style={{ height: '5px' }}>
+                          <div className={`progress-bar bg-${strength.color}`} style={{ width: `${strength.percent}%` }} />
+                        </div>
+                        <small className={`text-${strength.color} fw-semibold`}>
+                          Password strength: {strength.label}
+                        </small>
+                      </div>
+                    )}
                   </div>
 
                   <div className="d-grid mt-5">

@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { useNavigate, Link } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import config from '../config'; // ✅ Import Config
 
 function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [needsVerification, setNeedsVerification] = useState(false);
   const [resendInfo, setResendInfo] = useState('');
@@ -27,6 +29,7 @@ function Login() {
         navigate('/dashboard');
       }
     } catch (err) {
+      console.error('[Login] Login failed:', err);
       if (err.response) {
         setError(err.response.data.message);
         setNeedsVerification(Boolean(err.response.data.needs_verification));
@@ -115,13 +118,21 @@ function Login() {
                                         <i className="opacity-50">🔑</i>
                                     </span>
                                     <input 
-                                        type="password" 
+                                        type={showPassword ? 'text' : 'password'}
                                         className="form-control login-input ps-1" 
                                         placeholder="••••••••"
                                         value={password}
                                         onChange={(e) => setPassword(e.target.value)}
                                         required
                                     />
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-secondary border-0"
+                                        onClick={() => setShowPassword((prev) => !prev)}
+                                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                    >
+                                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                    </button>
                                 </div>
                             </div>
 

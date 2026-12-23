@@ -7,17 +7,15 @@ function VerifyEmail() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
 
-  const [status, setStatus] = useState('loading');
-  const [message, setMessage] = useState('Verifying your email address...');
+  const [status, setStatus] = useState(token ? 'loading' : 'error');
+  const [message, setMessage] = useState(
+    token ? 'Verifying your email address...' : 'Verification token is missing.'
+  );
   const [resendEmail, setResendEmail] = useState('');
   const [resendMessage, setResendMessage] = useState('');
 
   useEffect(() => {
-    if (!token) {
-      setStatus('error');
-      setMessage('Verification token is missing.');
-      return;
-    }
+    if (!token) return;
 
     const verify = async () => {
       try {
@@ -25,6 +23,7 @@ function VerifyEmail() {
         setStatus('success');
         setMessage(res.data.message);
       } catch (err) {
+        console.error('[VerifyEmail] Verification failed:', err);
         setStatus('error');
         setMessage(err.response?.data?.message || 'Verification failed. Please try again.');
       }
