@@ -1,122 +1,141 @@
-# 💰 Smart Finance Manager
+# Smart Finance Manager
 
-> A full-stack personal finance tracker built with **Flask** and **React**. Track expenses, visualize trends, and master your money.
+A full-stack personal finance tracker built with **Flask** and **React** to log income and expenses, visualize spending trends, and export financial reports.
 
-
-## 🚀 About The Project
-
-**Smart Finance Manager** is a robust web application designed to help users manage their personal finances effectively. It allows users to log income and expenses, view detailed analytics via interactive charts, and export reports for offline use.
-
-Built with a **modular architecture** (Flask Blueprints), it ensures code scalability and security best practices.
-
-### ✨ Key Features
-
-* **🔐 Secure Authentication**: User registration and login system with hashed passwords (`pbkdf2:sha256` via Werkzeug) and HTTP-only JWT cookies.
-* **📊 Interactive Dashboard**:
-    * **Expense Breakdown**: Doughnut charts to see where money goes.
-    * **Trend Analysis**: Line charts to track daily spending habits.
-    * **Income vs Expense**: Bar charts for quick monthly overviews.
-* **💸 Transaction Management**: Full CRUD (Create, Read, Update, Delete) capabilities for transactions.
-* **🔎 Smart Filters**: Filter transactions by Date Range or Category search.
-* **📂 Export Reports**: Download your financial data as **PDF** or **Excel (CSV)** with one click.
-* **👤 Profile Management**: Update username, email, and upload profile pictures.
-* **🛡️ Robust Security**: Protected routes, input validation, and secure session management.
+**Live Frontend:** https://smart-financemanager.netlify.app
 
 ---
 
-## 🛠️ Tech Stack
+## Key Features
 
-### **Backend (Python/Flask)**
-* **Framework**: Flask (Modularized with Blueprints)
-* **Database**: SQLite (dev) / PostgreSQL (prod) with SQLAlchemy ORM & Flask-Migrate
-* **Authentication**: PyJWT (HTTP-only cookies) & Werkzeug Security
-* **Validation**: Marshmallow & Flask-Marshmallow
-* **Reports**: `xhtml2pdf` (PDF) & `csv` module (Excel)
-
-### **Frontend (React + Vite)**
-* **Framework**: React.js (Vite)
-* **Styling**: Bootstrap 5 & Custom CSS
-* **Charts**: Chart.js & React-Chartjs-2
-* **HTTP Client**: Axios
+- **Authentication & Account Security**
+  - Stateless **JWT authentication** stored in HTTP-only cookies with short-lived access tokens (15 min) and refresh token rotation (7 days) via an Axios 401 auto-refresh interceptor.
+  - Password hashing (`pbkdf2:sha256` via Werkzeug) and **email verification** + **forgot/reset password** flows powered by the **Brevo HTTP API**.
+  - Password-confirmed **permanent account deletion** that removes user data, transactions, and uploaded profile images.
+- **Interactive Dashboard & Analytics**
+  - Real-time KPI summary cards (**Net Balance**, **Total Income**, **Total Expense**, **Savings Rate %**) with Indian Rupee (`₹`) formatting.
+  - **Chart.js** visualizations: Expense Breakdown (Doughnut), Income vs. Expense (Bar), and Daily Spending Trend (Area/Line).
+  - Paginated transaction table with category search, date-range filters, and quick date presets (**This Month**, **Last 30 Days**, **This Year**).
+  - Inline Add/Edit transaction modal, delete confirmation modal, loading skeletons, and toast notifications.
+- **Reports & Profile**
+  - One-click **PDF** (`xhtml2pdf`) and **CSV** transaction exports.
+  - Profile management with client-side circular image cropping (`react-easy-crop`) and server-side thumbnail resizing (`Pillow`).
+  - Persistent **Light / Dark mode** toggle.
 
 ---
 
-## ⚙️ Getting Started
+## Project Structure
 
-Follow these steps to run the project locally on your machine.
+```text
+SmartFinanceManager/
+├── backend/
+│   ├── app.py                  # Flask app factory, CORS, DB & error handlers
+│   ├── extensions.py           # SQLAlchemy & Marshmallow instances
+│   ├── models.py               # User & Transaction models
+│   ├── schemas.py              # Marshmallow validation schemas
+│   ├── routes/
+│   │   ├── auth.py             # Register, login, refresh, logout, verify, reset
+│   │   ├── main.py             # Health check & profile (GET, POST, DELETE)
+│   │   └── transactions.py     # Dashboard, CRUD, PDF & CSV exports
+│   ├── utils/email.py          # Brevo transactional email helper
+│   ├── migrations/             # Flask-Migrate / Alembic migrations
+│   ├── templates/              # PDF report HTML template
+│   ├── tests/                  # Backend integration tests (unittest)
+│   └── requirements.txt
+└── frontend/
+    ├── src/
+    │   ├── App.jsx             # Code-split routes (React.lazy + Suspense)
+    │   ├── main.jsx            # QueryClient, ToastProvider & Axios interceptor
+    │   ├── config.js           # Environment API URL configuration
+    │   ├── utils/              # Currency formatter & Toast context
+    │   └── components/         # Dashboard, Charts, Modals, Auth & Profile UI
+    ├── netlify.toml            # Netlify SPA redirect & build config
+    └── package.json
+```
+
+---
+
+## Tech Stack
+
+- **Backend:** Python, Flask (Blueprints), SQLAlchemy, Flask-Migrate (Alembic), Marshmallow, PyJWT, Werkzeug, `xhtml2pdf`, Pillow, `psycopg` v3 (PostgreSQL) / SQLite
+- **Frontend:** React 19, Vite, React Router v7, TanStack React Query, Axios, Chart.js (`react-chartjs-2`), Bootstrap 5 (`react-bootstrap`), `lucide-react`, `react-easy-crop`
+- **Hosting:** Render (Backend), Aiven (PostgreSQL), Netlify (Frontend)
+
+---
+
+## Getting Started Locally
 
 ### Prerequisites
-* Node.js & npm installed
-* Python 3.x installed
+- Python 3.11+
+- Node.js 18+ & npm
 
-### 1️⃣ Backend Setup (Flask)
+### 1. Backend Setup
 
-1.  **Clone the repository**
-    ```bash
-    git clone https://github.com/your-username/smart-finance-manager.git
-    cd smart-finance-manager/backend
-    ```
+```bash
+cd SmartFinanceManager/backend
+python -m venv venv
 
-2.  **Create a virtual environment**
-    ```bash
-    python -m venv venv
-    # Windows
-    venv\Scripts\activate
-    # Mac/Linux
-    source venv/bin/activate
-    ```
+# Windows (PowerShell)
+.\venv\Scripts\Activate.ps1
+# Windows (Git Bash)
+source venv/Scripts/activate
+# macOS / Linux
+source venv/bin/activate
 
-3.  **Install dependencies**
-    ```bash
-    pip install -r requirements.txt
-    ```
+pip install -r requirements.txt
+```
 
-4.  **Configure Environment Variables**
-    Create a `.env` file in the root directory and add a secret key:
-    ```env
-    SECRET_KEY=your_secure_random_hex_key
-    ```
+Create `backend/.env`:
+```env
+SECRET_KEY=your_secure_random_hex_key
+FRONTEND_URL=http://localhost:5173
+# Optional for local dev (if omitted, verification/reset links print in the terminal):
+BREVO_API_KEY=your_brevo_api_key
+FROM_EMAIL=your_verified_sender_email
+```
 
-5.  **Run the Server**
-    ```bash
-    python app.py
-    ```
-    *The backend will start at `http://localhost:5000`*
+Apply database migrations and start the server:
+```bash
+flask db upgrade
+python app.py
+```
+Backend runs at `http://localhost:5000`.
 
-### 2️⃣ Frontend Setup (React)
+### 2. Frontend Setup
 
-1.  **Navigate to the frontend folder**
-    ```bash
-    cd ../frontend
-    ```
-
-2.  **Install Dependencies**
-    ```bash
-    npm install
-    ```
-
-3.  **Run the Development Server**
-    ```bash
-    npm run dev
-    ```
-    *The frontend will start at `http://localhost:5173`*
+```bash
+cd ../frontend
+npm install
+npm run dev
+```
+Frontend runs at `http://localhost:5173`.
 
 ---
 
+## Running Tests & Checks
 
-## 🤝 Contributing
+```bash
+# Backend integration tests
+cd backend
+python -m unittest discover -s tests -v
 
-Contributions are welcome! If you have suggestions for how to make this better, please fork the repo and create a pull request.
-
-1.  Fork the Project
-2.  Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3.  Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4.  Push to the Branch (`git push origin feature/AmazingFeature`)
-5.  Open a Pull Request
-
-## 📝 License
-
-Distributed under the MIT License. See `LICENSE` for more information.
+# Frontend production build & ESLint
+cd ../frontend
+npm run build
+npm run lint
+```
 
 ---
 
+## Deployment Notes
+
+- **Backend (Render):**
+  - Root Directory: `backend`
+  - Build Command: `pip install -r requirements.txt && flask db upgrade`
+  - Start Command: `gunicorn app:app`
+  - Required Env Vars: `SECRET_KEY`, `DATABASE_URL`, `FRONTEND_URL`, `BREVO_API_KEY`, `FROM_EMAIL`
+- **Frontend (Netlify):**
+  - Base Directory: `frontend`
+  - Build Command: `npm run build`
+  - Publish Directory: `dist`
+  - Env Var: `VITE_API_URL` (your Render backend URL)
