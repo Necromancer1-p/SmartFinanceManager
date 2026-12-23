@@ -6,7 +6,6 @@ class TransactionSchema(ma.SQLAlchemyAutoSchema):
     class Meta:
         model = Transaction
         load_instance = True # This automatically converts valid data into a Transaction object!
-        include_fk = True
 
     # Here we define our strict rules:
     amount = fields.Float(

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { useNavigate, Link } from 'react-router-dom';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, ShieldCheck, Mail, Lock } from 'lucide-react';
 import config from '../config'; // ✅ Import Config
 
 function Login() {
@@ -51,20 +51,15 @@ function Login() {
 
   return (
     <>
-      <div className="login-area">
-          <ul className="login-circles">
-              <li>🔒</li><li>🔑</li><li>🛡️</li><li>🔓</li><li>👤</li>
-              <li>🔒</li><li>🔑</li><li>🛡️</li><li>✅</li><li>🔒</li>
-          </ul>
-      </div>
-
       <div className="container" style={{ position: 'relative', zIndex: 1 }}>
         <div className="row justify-content-center align-items-center" style={{ minHeight: '80vh' }}> 
             <div className="col-md-5 col-lg-4">
                 <div className="card login-card animate__animated animate__zoomIn">
                     <div className="card-body p-5">
                         <div className="text-center mb-4">
-                            <div className="display-3 mb-2">🔐</div>
+                            <div className="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary mb-3" style={{ width: '64px', height: '64px' }}>
+                              <ShieldCheck size={32} />
+                            </div>
                             <h3 className="fw-bold">Secure Login</h3>
                             <p className="small opacity-75">Access your financial vault</p>
                         </div>
@@ -96,7 +91,7 @@ function Login() {
                                 </label>
                                 <div className="input-group input-group-lg">
                                     <span className="input-group-text login-input-group-text px-3">
-                                        <i className="opacity-50">📧</i>
+                                        <Mail size={18} className="opacity-50" />
                                     </span>
                                     <input 
                                         type="email" 
@@ -115,7 +110,7 @@ function Login() {
                                 </label>
                                 <div className="input-group input-group-lg">
                                     <span className="input-group-text login-input-group-text px-3">
-                                        <i className="opacity-50">🔑</i>
+                                        <Lock size={18} className="opacity-50" />
                                     </span>
                                     <input 
                                         type={showPassword ? 'text' : 'password'}
@@ -136,9 +131,15 @@ function Login() {
                                 </div>
                             </div>
 
-                            <div className="d-grid mt-5">
+                            <div className="text-end mb-2">
+                                <Link to="/forgot-password" className="small text-primary text-decoration-none fw-semibold">
+                                    Forgot password?
+                                </Link>
+                            </div>
+
+                            <div className="d-grid mt-4">
                                 <button type="submit" className="btn btn-primary btn-lg fw-bold btn-login py-3 rounded-pill">
-                                    Unlock Dashboard 🚀
+                                    Unlock Dashboard
                                 </button>
                             </div>
                         </form>

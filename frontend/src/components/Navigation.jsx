@@ -70,7 +70,15 @@ function Navigation() {
             ) : (
               <>
                 <Nav.Link as={NavLink} to="/dashboard">Dashboard</Nav.Link>
-                <Nav.Link as={NavLink} to="/profile">Profile</Nav.Link>
+                <Nav.Link as={NavLink} to="/profile" className="d-inline-flex align-items-center gap-2">
+                  <span
+                    className="rounded-circle bg-light text-primary fw-bold d-inline-flex align-items-center justify-content-center"
+                    style={{ width: '26px', height: '26px', fontSize: '0.75rem' }}
+                  >
+                    {user.slice(0, 2).toUpperCase()}
+                  </span>
+                  <span>{user}</span>
+                </Nav.Link>
                 <Button variant="outline-light" size="sm" onClick={handleLogout} className="ms-2 d-inline-flex align-items-center gap-1 rounded-pill px-3">
                   <LogOut size={14} /> Logout
                 </Button>

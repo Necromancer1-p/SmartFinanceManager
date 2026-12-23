@@ -1,9 +1,9 @@
-from flask import Blueprint, request, jsonify, current_app
+from flask import Blueprint, request, jsonify, current_app, make_response
 from extensions import db
 from models import User, Transaction
-from routes.auth import token_required  # ✅ IMP: Added Import
+from routes.auth import token_required, _cookie_options  # ✅ IMP: Added Import
 from sqlalchemy import func, case
-from werkzeug.security import generate_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash
 import secrets
 import os
 from PIL import Image
@@ -40,8 +40,19 @@ def save_picture(form_picture):
     i.save(picture_path)
     return picture_fn
 
+def _delete_profile_picture(filename):
+    """Remove a non-default profile picture from disk if it exists."""
+    if not filename or filename == 'default.jpg':
+        return
+    file_path = os.path.join(current_app.root_path, 'static', 'profile_pics', filename)
+    if os.path.exists(file_path):
+        try:
+            os.remove(file_path)
+        except OSError as exc:
+            current_app.logger.warning("Failed to remove old profile picture %s: %s", filename, exc)
+
 # ✅ PROFILE ROUTE
-@main_bp.route('/profile', methods=['GET', 'POST'])
+@main_bp.route('/profile', methods=['GET', 'POST', 'DELETE'])
 @token_required  # <-- Changed decorator
 def profile(current_user):  # <-- Added current_user
     if request.method == 'GET':
@@ -87,13 +98,7 @@ def profile(current_user):  # <-- Added current_user
                     old_image = current_user.image_file
                     picture_file = save_picture(file)
                     current_user.image_file = picture_file
-                    if old_image and old_image != 'default.jpg':
-                        old_path = os.path.join(current_app.root_path, 'static', 'profile_pics', old_image)
-                        if os.path.exists(old_path):
-                            try:
-                                os.remove(old_path)
-                            except OSError:
-                                pass
+                    _delete_profile_picture(old_image)
                 except (ValueError, OSError) as e:
                     return jsonify({"message": str(e) if isinstance(e, ValueError) else "Invalid image file.", "status": "error"}), 400
 
@@ -110,3 +115,26 @@ def profile(current_user):  # <-- Added current_user
         except:
             db.session.rollback()
             return jsonify({"message": "Username or Email already taken.", "status": "error"}), 400
+
+    if request.method == 'DELETE':
+        data = request.get_json(silent=True) or {}
+        password = data.get('password') or ''
+        if not password or not check_password_hash(current_user.password, password):
+            return jsonify({"message": "Incorrect password.", "status": "error"}), 401
+
+        image_to_delete = current_user.image_file
+        try:
+            Transaction.query.filter_by(user_id=current_user.id).delete()
+            db.session.delete(current_user)
+            db.session.commit()
+        except Exception as exc:
+            db.session.rollback()
+            current_app.logger.error("Failed to delete account for user %s: %s", current_user.id, exc)
+            return jsonify({"message": "Failed to delete account.", "status": "error"}), 500
+
+        _delete_profile_picture(image_to_delete)
+        cookie_opts = _cookie_options()
+        resp = make_response(jsonify({"message": "Account deleted successfully.", "status": "success"}))
+        resp.set_cookie('access_token', '', expires=0, **cookie_opts)
+        resp.set_cookie('refresh_token', '', expires=0, path='/refresh', **cookie_opts)
+        return resp, 200

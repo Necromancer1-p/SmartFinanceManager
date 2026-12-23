@@ -10,6 +10,20 @@ class User(db.Model):
     is_verified = db.Column(db.Boolean, nullable=False, default=False)
     transactions = db.relationship('Transaction', backref='author', lazy=True)
 
+    def __init__(
+        self,
+        username: str,
+        email: str,
+        password: str,
+        is_verified: bool = False,
+        image_file: str = 'default.jpg',
+    ):
+        self.username = username
+        self.email = email
+        self.password = password
+        self.is_verified = is_verified
+        self.image_file = image_file
+
 class Transaction(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     # (10, 2) means total 10 digits, allowing 2 decimal places (like 99999999.99)

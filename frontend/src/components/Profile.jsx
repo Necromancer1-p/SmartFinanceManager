@@ -1,17 +1,24 @@
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { Modal, Button } from 'react-bootstrap';
+import { Trash2, User, Receipt, Wallet, TrendingUp, TrendingDown, Settings, Mail, Scissors, Lock, KeyRound, Save, Check } from 'lucide-react';
 import Cropper from 'react-easy-crop'; 
 import config from '../config'; // ✅ Import Config
 import { formatINR } from '../utils/formatters';
 import { useToast } from '../utils/toastContext';
 
 function Profile() {
+  const navigate = useNavigate();
   const { showToast } = useToast();
   const [user, setUser] = useState({ username: '', email: '', image_file: '' });
   const [stats, setStats] = useState({ total_tx: 0, balance: 0, total_income: 0, total_expense: 0 });
   const [file, setFile] = useState(null); 
   const [password, setPassword] = useState('');
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteError, setDeleteError] = useState('');
+  const [deleting, setDeleting] = useState(false);
   
   // --- CROPPING STATE ---
   const [imageSrc, setImageSrc] = useState(null); 
@@ -156,22 +163,17 @@ function Profile() {
 
             <div className="mt-4 d-flex gap-3">
                 <button className="btn btn-light rounded-pill px-4 fw-bold" onClick={() => setIsCropping(false)}>Cancel</button>
-                <button className="btn btn-primary rounded-pill px-4 fw-bold" onClick={createCroppedImage}>✅ Done</button>
+                <button className="btn btn-primary rounded-pill px-4 fw-bold d-inline-flex align-items-center gap-2" onClick={createCroppedImage}>
+                  <Check size={16} /> Done
+                </button>
             </div>
         </div>
       )}
 
-      <div className="profile-area">
-          <ul className="profile-icons">
-              <li>👤</li><li>🔒</li><li>🛡️</li><li>🔑</li><li>⚙️</li>
-              <li>👛</li><li>📊</li><li>✏️</li><li>⭐</li><li>💰</li>
-          </ul>
-      </div>
-
       <div className="container mt-4 position-relative" style={{ zIndex: 1 }}>
         <div className="animate__animated animate__fadeInDown">
-            <h2 className="mb-4 text-gray-800 dark:text-white fw-bold" style={{ textShadow: '0px 2px 4px rgba(0,0,0,0.2)' }}>
-                My Account 👤
+            <h2 className="mb-4 fw-bold d-inline-flex align-items-center gap-2">
+                <User size={28} className="text-primary" /> My Account
             </h2>
         </div>
 
@@ -179,16 +181,16 @@ function Profile() {
             <div className="col-md-3 col-6 mb-3">
                 <div className="card profile-card shadow-sm h-100">
                     <div className="card-body text-center">
-                        <h1 className="display-5 text-primary">📝</h1>
+                        <div className="text-primary mb-2"><Receipt size={34} /></div>
                         <h5 className="card-title text-muted">Transactions</h5>
-                        <h3 className="fw-bold">{stats.total_tx}</h3>
+                        <h3 className="fw-bold tabular-nums">{stats.total_tx}</h3>
                     </div>
                 </div>
             </div>
             <div className="col-md-3 col-6 mb-3">
                 <div className="card profile-card shadow-sm h-100">
                     <div className="card-body text-center">
-                        <h1 className="display-5 text-warning">💰</h1>
+                        <div className="text-warning mb-2"><Wallet size={34} /></div>
                         <h5 className="card-title text-muted">Net Balance</h5>
                         <h3 className={`fw-bold tabular-nums ${stats.balance >= 0 ? 'text-success' : 'text-danger'}`}>
                             {formatINR(stats.balance)}
@@ -199,7 +201,7 @@ function Profile() {
             <div className="col-md-3 col-6 mb-3">
                 <div className="card profile-card shadow-sm h-100">
                     <div className="card-body text-center">
-                        <h1 className="display-5 text-success">📈</h1>
+                        <div className="text-success mb-2"><TrendingUp size={34} /></div>
                         <h5 className="card-title text-muted">Total Income</h5>
                         <h3 className="fw-bold text-success tabular-nums">{formatINR(stats.total_income)}</h3>
                     </div>
@@ -208,7 +210,7 @@ function Profile() {
             <div className="col-md-3 col-6 mb-3">
                 <div className="card profile-card shadow-sm h-100">
                     <div className="card-body text-center">
-                        <h1 className="display-5 text-danger">📉</h1>
+                        <div className="text-danger mb-2"><TrendingDown size={34} /></div>
                         <h5 className="card-title text-muted">Total Spent</h5>
                         <h3 className="fw-bold text-danger tabular-nums">{formatINR(stats.total_expense)}</h3>
                     </div>
@@ -239,7 +241,7 @@ function Profile() {
             <div className="col-md-8">
                 <div className="card profile-card shadow-lg">
                     <div className="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
-                        <h4 className="fw-bold mb-0">⚙️ Edit Profile</h4>
+                        <h4 className="fw-bold mb-0 d-inline-flex align-items-center gap-2"><Settings size={20} /> Edit Profile</h4>
                         <span className="text-muted small">Update your personal details</span>
                     </div>
                     <div className="card-body p-4">
@@ -250,7 +252,7 @@ function Profile() {
                                 <div className="col-md-6">
                                     <label className="form-label small fw-bold">Username</label>
                                     <div className="input-group">
-                                        <span className="input-group-text profile-input-group-text"><i className="text-primary">👤</i></span>
+                                        <span className="input-group-text profile-input-group-text"><User size={16} className="text-primary" /></span>
                                         <input type="text" className="form-control profile-form-control" 
                                             value={user.username} 
                                             onChange={(e) => setUser({...user, username: e.target.value})} required />
@@ -259,7 +261,7 @@ function Profile() {
                                 <div className="col-md-6">
                                     <label className="form-label small fw-bold">Email Address</label>
                                     <div className="input-group">
-                                        <span className="input-group-text profile-input-group-text"><i className="text-primary">📧</i></span>
+                                        <span className="input-group-text profile-input-group-text"><Mail size={16} className="text-primary" /></span>
                                         <input type="email" className="form-control profile-form-control" 
                                             value={user.email} 
                                             onChange={(e) => setUser({...user, email: e.target.value})} required />
@@ -277,20 +279,20 @@ function Profile() {
                                         accept="image/*"
                                         onChange={onFileChange} 
                                     />
-                                    <label className="input-group-text profile-input-group-text" htmlFor="profileUpload">
-                                        Edit & Upload ✂️
+                                    <label className="input-group-text profile-input-group-text d-inline-flex align-items-center gap-1" htmlFor="profileUpload">
+                                        <Scissors size={14} /> Edit & Upload
                                     </label>
                                 </div>
                             </div>
 
                             <div className="mt-4 p-3 rounded-3 border border-warning border-opacity-25" style={{ background: 'rgba(255, 193, 7, 0.05)' }}>
-                                <div className="d-flex align-items-center mb-3">
-                                    <span className="fs-4 me-2">🔒</span>
+                                <div className="d-flex align-items-center gap-2 mb-3">
+                                    <Lock size={18} className="text-warning" />
                                     <h6 className="text-uppercase text-warning fw-bold mb-0 small">Security Zone</h6>
                                 </div>
                                 <label className="form-label small fw-bold">Change Password</label>
                                 <div className="input-group">
-                                    <span className="input-group-text bg-white border-warning"><i className="text-warning">🔑</i></span>
+                                    <span className="input-group-text profile-input-group-text border-warning"><KeyRound size={16} className="text-warning" /></span>
                                     <input type="password" className="form-control profile-form-control" 
                                         placeholder="Leave blank to keep current password"
                                         value={password}
@@ -301,16 +303,86 @@ function Profile() {
 
                             <div className="d-grid gap-2 mt-4 d-md-flex justify-content-md-end">
                                 <Link to="/dashboard" className="btn btn-light border">Cancel</Link>
-                                <button type="submit" className="btn btn-primary px-4 shadow-sm">
-                                    💾 Save Changes
+                                <button type="submit" className="btn btn-primary px-4 shadow-sm d-inline-flex align-items-center gap-2">
+                                    <Save size={16} /> Save Changes
                                 </button>
                             </div>
                         </form>
+
+                        <div className="mt-5 p-3 rounded-3 border border-danger border-opacity-50" style={{ background: 'rgba(220, 53, 69, 0.05)' }}>
+                            <div className="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                <div>
+                                    <h6 className="text-uppercase text-danger fw-bold mb-1 small">Danger Zone</h6>
+                                    <p className="small text-muted mb-0">
+                                        Permanently delete your account and all transaction history. This cannot be undone.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    className="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-2 fw-semibold"
+                                    onClick={() => { setDeletePassword(''); setDeleteError(''); setShowDeleteModal(true); }}
+                                >
+                                    <Trash2 size={15} /> Delete Account
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
       </div>
+
+      <Modal show={showDeleteModal} onHide={() => setShowDeleteModal(false)} centered>
+        <Modal.Header closeButton>
+          <Modal.Title className="fw-bold text-danger">Delete Account Permanently</Modal.Title>
+        </Modal.Header>
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setDeleteError('');
+            setDeleting(true);
+            try {
+              await axios.delete(`${config.API_URL}/profile`, {
+                data: { password: deletePassword },
+                withCredentials: true,
+              });
+              localStorage.removeItem('username');
+              setShowDeleteModal(false);
+              showToast('Your account has been permanently deleted.', 'info');
+              navigate('/register');
+            } catch (err) {
+              console.error('[Profile] Failed to delete account:', err);
+              setDeleteError(err.response?.data?.message || 'Failed to delete account.');
+            } finally {
+              setDeleting(false);
+            }
+          }}
+        >
+          <Modal.Body>
+            <p className="small text-muted">
+              This will permanently erase your profile, uploaded picture, and all transactions. Enter your password to confirm.
+            </p>
+            {deleteError && <div className="alert alert-danger small py-2">{deleteError}</div>}
+            <label className="form-label small fw-bold">Current Password</label>
+            <input
+              type="password"
+              className="form-control"
+              placeholder="Enter your password"
+              value={deletePassword}
+              onChange={(e) => setDeletePassword(e.target.value)}
+              required
+            />
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="light" onClick={() => setShowDeleteModal(false)} disabled={deleting}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="danger" disabled={deleting}>
+              {deleting ? 'Deleting...' : 'Delete My Account'}
+            </Button>
+          </Modal.Footer>
+        </form>
+      </Modal>
     </>
   );
 }

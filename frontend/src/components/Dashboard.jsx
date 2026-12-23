@@ -298,7 +298,7 @@ function Dashboard() {
         <ul className="nav nav-pills mb-3 justify-content-center animate__animated animate__fadeInUp">
             <li className="nav-item">
                 <button 
-                    className={`nav-link px-4 rounded-pill fw-bold d-inline-flex align-items-center gap-2 ${activeTab === 'overview' ? 'active' : 'bg-white text-dark opacity-75'}`}
+                    className={`nav-link px-4 rounded-pill fw-bold d-inline-flex align-items-center gap-2 ${activeTab === 'overview' ? 'active' : 'bg-body-tertiary text-body border'}`}
                     onClick={() => setActiveTab('overview')}
                 >
                     <PieChart size={16} /> Overview
@@ -306,7 +306,7 @@ function Dashboard() {
             </li>
             <li className="nav-item ms-3">
                 <button 
-                    className={`nav-link px-4 rounded-pill fw-bold d-inline-flex align-items-center gap-2 ${activeTab === 'trend' ? 'active' : 'bg-white text-dark opacity-75'}`}
+                    className={`nav-link px-4 rounded-pill fw-bold d-inline-flex align-items-center gap-2 ${activeTab === 'trend' ? 'active' : 'bg-body-tertiary text-body border'}`}
                     onClick={() => setActiveTab('trend')}
                 >
                     <TrendingUp size={16} /> Daily Trend
