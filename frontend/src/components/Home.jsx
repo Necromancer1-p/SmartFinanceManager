@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Accordion } from 'react-bootstrap';
-import { BarChart3, ShieldCheck, Zap, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { BarChart3, ShieldCheck, Zap, ArrowRight, CheckCircle2, Star, Wallet, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 
 function Home() {
   const [text, setText] = useState('');
@@ -88,9 +88,57 @@ function Home() {
                     {/* Background Blob */}
                     <div className="position-absolute top-0 start-0 w-100 h-100 bg-primary rounded-circle" 
                          style={{ filter: 'blur(70px)', opacity: 0.2, zIndex: -1 }}></div>
-                    <img src="https://images.unsplash.com/photo-1579621970795-87facc2f976d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" 
-                         className="img-fluid rounded-4 shadow-lg" 
-                         alt="Finance Hero" />
+                    <div className="card shadow-lg p-4 rounded-4 border">
+                        <div className="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <small className="text-uppercase opacity-75 fw-semibold">Net Balance</small>
+                                <h3 className="fw-bold text-success mb-0 tabular-nums">₹64,250.00</h3>
+                            </div>
+                            <div className="rounded-circle bg-primary bg-opacity-10 text-primary p-3">
+                                <Wallet size={24} />
+                            </div>
+                        </div>
+
+                        <div className="row g-2 mb-3">
+                            <div className="col-6">
+                                <div className="p-2 rounded-3 bg-body-tertiary d-flex align-items-center gap-2">
+                                    <ArrowDownLeft size={16} className="text-success" />
+                                    <div>
+                                        <small className="d-block opacity-75" style={{ fontSize: '0.75rem' }}>Income</small>
+                                        <span className="fw-bold text-success small tabular-nums">₹95,000.00</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="col-6">
+                                <div className="p-2 rounded-3 bg-body-tertiary d-flex align-items-center gap-2">
+                                    <ArrowUpRight size={16} className="text-danger" />
+                                    <div>
+                                        <small className="d-block opacity-75" style={{ fontSize: '0.75rem' }}>Expense</small>
+                                        <span className="fw-bold text-danger small tabular-nums">₹30,750.00</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="mb-2">
+                            <div className="d-flex justify-content-between small mb-1">
+                                <span className="fw-medium">Rent & Utilities</span>
+                                <span className="opacity-75 tabular-nums">52%</span>
+                            </div>
+                            <div className="progress" style={{ height: '6px' }}>
+                                <div className="progress-bar bg-primary" style={{ width: '52%' }} />
+                            </div>
+                        </div>
+                        <div>
+                            <div className="d-flex justify-content-between small mb-1">
+                                <span className="fw-medium">Food & Groceries</span>
+                                <span className="opacity-75 tabular-nums">28%</span>
+                            </div>
+                            <div className="progress" style={{ height: '6px' }}>
+                                <div className="progress-bar bg-info" style={{ width: '28%' }} />
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -134,7 +182,7 @@ function Home() {
         {/* --- TESTIMONIALS SECTION --- */}
         <div className="py-5">
             <div className="text-center mb-5">
-                <h2 className="fw-bold display-6">Trusted by Smart Spenders 🌟</h2>
+                <h2 className="fw-bold display-6">Trusted by Smart Spenders</h2>
                 <p className="lead opacity-75">Join thousands who are saving more every month.</p>
             </div>
             
@@ -151,7 +199,11 @@ function Home() {
                                      className="rounded-circle me-3" width="50" alt={person.name} />
                                 <div>
                                     <h6 className="fw-bold mb-0">{person.name}</h6>
-                                    <small className="text-warning">⭐⭐⭐⭐⭐</small>
+                                    <div className="text-warning d-flex gap-1 mt-1">
+                                      {[1, 2, 3, 4, 5].map((s) => (
+                                        <Star key={s} size={13} fill="currentColor" />
+                                      ))}
+                                    </div>
                                 </div>
                             </div>
                             <p className="fst-italic opacity-75">"{person.text}"</p>
@@ -166,7 +218,7 @@ function Home() {
             <div className="row justify-content-center">
                 <div className="col-lg-8">
                     <div className="text-center mb-5">
-                        <h2 className="fw-bold display-6">Got Questions? 🤔</h2>
+                        <h2 className="fw-bold display-6">Got Questions?</h2>
                         <p className="opacity-75">We have got answers.</p>
                     </div>
 
@@ -180,13 +232,13 @@ function Home() {
                         <Accordion.Item eventKey="1">
                             <Accordion.Header>Is my data secure?</Accordion.Header>
                             <Accordion.Body className="opacity-75">
-                                Absolutely. We use industry-standard encryption to protect your account. We never share your financial data with advertisers or third parties.
+                                Absolutely. We use hashed passwords, HTTP-only JWT cookies, and email verification to protect your account. We never share your financial data with third parties.
                             </Accordion.Body>
                         </Accordion.Item>
                         <Accordion.Item eventKey="2">
                             <Accordion.Header>Can I export my data?</Accordion.Header>
                             <Accordion.Body className="opacity-75">
-                                Yes, you can export all your transaction history to a <strong>CSV/Excel file</strong> with just one click from your Dashboard.
+                                Yes, you can export all your transaction history as a <strong>PDF report or CSV/Excel file</strong> with one click from your Dashboard.
                             </Accordion.Body>
                         </Accordion.Item>
                     </Accordion>
@@ -197,7 +249,7 @@ function Home() {
         {/* --- CTA FOOTER --- */}
         <div className="my-5 p-5 rounded-4 text-center text-white animate__animated animate__fadeInUp" 
              style={{ background: 'linear-gradient(to right, #6a11cb, #2575fc)', boxShadow: '0 20px 50px rgba(37, 117, 252, 0.3)' }}>
-            <h2 className="fw-bold mb-3">Ready to Take Control? 🚀</h2>
+            <h2 className="fw-bold mb-3">Ready to Take Control?</h2>
             <p className="fs-5 mb-4 opacity-75">Join for free and start tracking your wealth today.</p>
             <Link to="/register" className="btn btn-light btn-lg rounded-pill px-5 fw-bold text-primary shadow">
                 Create Free Account

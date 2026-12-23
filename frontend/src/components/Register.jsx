@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Sparkles, User, Mail, Lock } from 'lucide-react';
 import config from '../config'; // ✅ Import Config
 
 function getPasswordStrength(password) {
@@ -55,13 +55,6 @@ function Register() {
 
   return (
     <>
-      <div className="login-area">
-          <ul className="login-circles">
-              <li>📝</li><li>👤</li><li>🚀</li><li>🔑</li><li>🤝</li>
-              <li>📧</li><li>🛡️</li><li>💡</li><li>✅</li><li>✨</li>
-          </ul>
-      </div>
-
       <div className="container" style={{ position: 'relative', zIndex: 1 }}>
         <div className="row justify-content-center align-items-center" style={{ minHeight: '85vh' }}>
           <div className="col-md-5 col-lg-4">
@@ -69,7 +62,9 @@ function Register() {
               <div className="card-body p-5">
                 
                 <div className="text-center mb-4">
-                    <div className="display-3 mb-2">🚀</div>
+                    <div className="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary mb-3" style={{ width: '64px', height: '64px' }}>
+                      <Sparkles size={32} />
+                    </div>
                     <h3 className="fw-bold">Get Started</h3>
                     <p className="small opacity-75">Join the smart finance revolution</p>
                 </div>
@@ -88,7 +83,7 @@ function Register() {
                   <div className="mb-3">
                     <label className="form-label small fw-bold text-uppercase opacity-75">Username</label>
                     <div className="input-group input-group-lg">
-                        <span className="input-group-text login-input-group-text px-3"><i className="opacity-50">👤</i></span>
+                        <span className="input-group-text login-input-group-text px-3"><User size={18} className="opacity-50" /></span>
                         <input type="text" name="username" className="form-control login-input ps-1" 
                             placeholder="Pick a username" value={formData.username} onChange={handleChange} required />
                     </div>
@@ -97,7 +92,7 @@ function Register() {
                   <div className="mb-3">
                     <label className="form-label small fw-bold text-uppercase opacity-75">Email</label>
                     <div className="input-group input-group-lg">
-                        <span className="input-group-text login-input-group-text px-3"><i className="opacity-50">📧</i></span>
+                        <span className="input-group-text login-input-group-text px-3"><Mail size={18} className="opacity-50" /></span>
                         <input type="email" name="email" className="form-control login-input ps-1" 
                             placeholder="name@example.com" value={formData.email} onChange={handleChange} required />
                     </div>
@@ -106,7 +101,7 @@ function Register() {
                   <div className="mb-4">
                     <label className="form-label small fw-bold text-uppercase opacity-75">Password</label>
                     <div className="input-group input-group-lg">
-                        <span className="input-group-text login-input-group-text px-3"><i className="opacity-50">🔑</i></span>
+                        <span className="input-group-text login-input-group-text px-3"><Lock size={18} className="opacity-50" /></span>
                         <input type={showPassword ? 'text' : 'password'} name="password" className="form-control login-input ps-1" 
                             placeholder="Create a strong password" value={formData.password} onChange={handleChange} required />
                         <button
@@ -132,7 +127,7 @@ function Register() {
 
                   <div className="d-grid mt-5">
                     <button type="submit" className="btn btn-primary btn-lg fw-bold btn-login py-3 rounded-pill">
-                        Create Account ✨
+                        Create Account
                     </button>
                   </div>
                 </form>

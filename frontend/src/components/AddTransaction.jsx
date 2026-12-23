@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { useNavigate, Link } from 'react-router-dom';
+import { PlusCircle, TrendingDown, TrendingUp } from 'lucide-react';
 import config from '../config'; // ✅ Import Config
 import { useToast } from '../utils/toastContext';
 
@@ -59,7 +60,7 @@ function AddTransaction() {
           <div className="col-md-6 col-lg-5">
             <div className="card dashboard-card shadow-lg p-4 animate__animated animate__fadeInDown">
               <div className="text-center mb-4">
-                  <h2 className="fw-bold">💸 Add Transaction</h2>
+                  <h2 className="fw-bold d-inline-flex align-items-center gap-2"><PlusCircle size={26} className="text-primary" /> Add Transaction</h2>
                   <p className="opacity-75">Track your spending or income</p>
               </div>
               
@@ -70,11 +71,11 @@ function AddTransaction() {
                   <div className="btn-group w-100" role="group">
                     <input type="radio" className="btn-check" name="type" id="expense" 
                       value="Expense" checked={formData.type === 'Expense'} onChange={handleChange} />
-                    <label className="btn btn-outline-danger btn-lg" htmlFor="expense">📉 Expense</label>
+                    <label className="btn btn-outline-danger btn-lg d-inline-flex align-items-center justify-content-center gap-2" htmlFor="expense"><TrendingDown size={18} /> Expense</label>
 
                     <input type="radio" className="btn-check" name="type" id="income" 
                       value="Income" checked={formData.type === 'Income'} onChange={handleChange} />
-                    <label className="btn btn-outline-success btn-lg" htmlFor="income">📈 Income</label>
+                    <label className="btn btn-outline-success btn-lg d-inline-flex align-items-center justify-content-center gap-2" htmlFor="income"><TrendingUp size={18} /> Income</label>
                   </div>
                 </div>
 
@@ -111,7 +112,7 @@ function AddTransaction() {
 
                 <div className="d-grid gap-2">
                   <button type="submit" className="btn btn-primary btn-lg shadow rounded-pill fw-bold">
-                    Save Transaction ✅
+                    Save Transaction
                   </button>
                   <Link to="/dashboard" className="btn btn-light text-muted mt-2">Cancel</Link>
                 </div>

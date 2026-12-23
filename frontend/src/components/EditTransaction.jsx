@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate, useParams, Link } from 'react-router-dom';
+import { Pencil, TrendingDown, TrendingUp } from 'lucide-react';
 import config from '../config'; // ✅ Import Config
 import { useToast } from '../utils/toastContext';
 
@@ -71,7 +72,7 @@ function EditTransaction() {
           <div className="col-md-6 col-lg-5">
             <div className="card dashboard-card shadow-lg p-4 animate__animated animate__fadeInDown">
               <div className="text-center mb-4">
-                  <h2 className="fw-bold">✏️ Edit Transaction</h2>
+                  <h2 className="fw-bold d-inline-flex align-items-center gap-2"><Pencil size={24} className="text-warning" /> Edit Transaction</h2>
                   <p className="opacity-75">Update details</p>
               </div>
 
@@ -80,11 +81,11 @@ function EditTransaction() {
                   <div className="btn-group w-100" role="group">
                     <input type="radio" className="btn-check" name="type" id="expense" 
                       value="Expense" checked={formData.type === 'Expense'} onChange={handleChange} />
-                    <label className="btn btn-outline-danger btn-lg" htmlFor="expense">📉 Expense</label>
+                    <label className="btn btn-outline-danger btn-lg d-inline-flex align-items-center justify-content-center gap-2" htmlFor="expense"><TrendingDown size={18} /> Expense</label>
 
                     <input type="radio" className="btn-check" name="type" id="income" 
                       value="Income" checked={formData.type === 'Income'} onChange={handleChange} />
-                    <label className="btn btn-outline-success btn-lg" htmlFor="income">📈 Income</label>
+                    <label className="btn btn-outline-success btn-lg d-inline-flex align-items-center justify-content-center gap-2" htmlFor="income"><TrendingUp size={18} /> Income</label>
                   </div>
                 </div>
 
@@ -120,7 +121,7 @@ function EditTransaction() {
 
                 <div className="d-grid gap-2">
                   <button type="submit" className="btn btn-warning btn-lg shadow rounded-pill fw-bold text-white">
-                    Update Transaction 🔄
+                    Update Transaction
                   </button>
                   <Link to="/dashboard" className="btn btn-light text-muted mt-2">Cancel</Link>
                 </div>

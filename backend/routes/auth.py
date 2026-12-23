@@ -1,7 +1,7 @@
 from flask import Blueprint, request, jsonify, current_app, make_response
 from extensions import db
 from models import User
-from utils.email import send_verification_email
+from utils.email import send_verification_email, send_password_reset_email
 from werkzeug.security import generate_password_hash, check_password_hash
 import os
 import jwt
@@ -12,10 +12,10 @@ auth_bp = Blueprint('auth', __name__)
 
 def _get_user_from_token_data(data):
     """Look up User from decoded JWT payload, preferring user_id with email fallback."""
-    if data.get('purpose') == 'email_verify':
+    if data.get('purpose') in ('email_verify', 'password_reset'):
         return None
     if 'user_id' in data:
-        return User.query.get(data['user_id'])
+        return db.session.get(User, data['user_id'])
     if 'email' in data:
         return User.query.filter_by(email=data['email']).first()
     return None
@@ -25,7 +25,7 @@ def _send_user_verification_email(user):
     token = jwt.encode({
         'user_id': user.id,
         'purpose': 'email_verify',
-        'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=30)
+        'exp': datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=30)
     }, current_app.config['SECRET_KEY'], algorithm="HS256")
     frontend_url = os.environ.get('FRONTEND_URL', 'http://localhost:5173').rstrip('/')
     verify_url = f"{frontend_url}/verify-email?token={token}"
@@ -112,7 +112,7 @@ def verify_email():
         data = jwt.decode(token, current_app.config['SECRET_KEY'], algorithms=["HS256"])
         if data.get('purpose') != 'email_verify':
             return jsonify({"message": "Invalid verification token.", "status": "error"}), 400
-        user = User.query.get(data.get('user_id'))
+        user = db.session.get(User, data.get('user_id'))
         if not user:
             return jsonify({"message": "User not found.", "status": "error"}), 404
         if not user.is_verified:
@@ -140,6 +140,53 @@ def resend_verification():
         "status": "success"
     }), 200
 
+@auth_bp.route('/forgot-password', methods=['POST'])
+def forgot_password():
+    data = request.get_json(silent=True) or {}
+    email = (data.get('email') or '').strip()
+    if not email:
+        return jsonify({"message": "Email is required.", "status": "error"}), 400
+
+    user = User.query.filter_by(email=email).first()
+    if user:
+        token = jwt.encode({
+            'user_id': user.id,
+            'purpose': 'password_reset',
+            'exp': datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=15)
+        }, current_app.config['SECRET_KEY'], algorithm="HS256")
+        frontend_url = os.environ.get('FRONTEND_URL', 'http://localhost:5173').rstrip('/')
+        reset_url = f"{frontend_url}/reset-password?token={token}"
+        send_password_reset_email(user.email, user.username, reset_url)
+
+    return jsonify({
+        "message": "If an account exists for that email, a password reset link has been sent.",
+        "status": "success"
+    }), 200
+
+@auth_bp.route('/reset-password', methods=['POST'])
+def reset_password():
+    data = request.get_json(silent=True) or {}
+    token = data.get('token') or ''
+    new_password = data.get('password') or ''
+
+    if not token or not new_password:
+        return jsonify({"message": "Token and new password are required.", "status": "error"}), 400
+
+    try:
+        payload = jwt.decode(token, current_app.config['SECRET_KEY'], algorithms=["HS256"])
+        if payload.get('purpose') != 'password_reset':
+            return jsonify({"message": "Invalid reset token.", "status": "error"}), 400
+        user = db.session.get(User, payload.get('user_id'))
+        if not user:
+            return jsonify({"message": "User not found.", "status": "error"}), 404
+        user.password = generate_password_hash(new_password, method='pbkdf2:sha256')
+        db.session.commit()
+        return jsonify({"message": "Password reset successfully! You can now log in.", "status": "success"}), 200
+    except jwt.ExpiredSignatureError:
+        return jsonify({"message": "Reset link has expired. Please request a new one.", "status": "error"}), 400
+    except Exception:
+        return jsonify({"message": "Invalid reset token.", "status": "error"}), 400
+
 # ✅ 2. LOGIN ROUTE (Token Generator)
 @auth_bp.route('/login', methods=['POST'])
 def login():
@@ -156,13 +203,13 @@ def login():
         # 1. Access Token (Expiring in 15 Minutes)
         access_token = jwt.encode({
             'user_id': user.id,
-            'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=15)
+            'exp': datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=15)
         }, current_app.config['SECRET_KEY'], algorithm="HS256")
 
         # 2. Refresh Token (Expiring in 7 Days)
         refresh_token = jwt.encode({
             'user_id': user.id,
-            'exp': datetime.datetime.utcnow() + datetime.timedelta(days=7)
+            'exp': datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=7)
         }, current_app.config['SECRET_KEY'], algorithm="HS256")
 
         resp = make_response(jsonify({
@@ -202,7 +249,7 @@ def refresh():
         # Issue a brand new Access Token for another 15 mins
         new_access_token = jwt.encode({
             'user_id': user.id,
-            'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=15)
+            'exp': datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=15)
         }, current_app.config['SECRET_KEY'], algorithm="HS256")
         
         resp = make_response(jsonify({"message": "Token refreshed successfully", "status": "success"}))
