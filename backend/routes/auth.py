@@ -1,8 +1,9 @@
 from flask import Blueprint, request, jsonify, current_app, make_response
 from extensions import db
 from models import User
+from utils.email import send_verification_email
 from werkzeug.security import generate_password_hash, check_password_hash
-# Login required hata diya, ab hum apna custom decorator use karenge
+import os
 import jwt
 import datetime
 from functools import wraps
@@ -11,11 +12,24 @@ auth_bp = Blueprint('auth', __name__)
 
 def _get_user_from_token_data(data):
     """Look up User from decoded JWT payload, preferring user_id with email fallback."""
+    if data.get('purpose') == 'email_verify':
+        return None
     if 'user_id' in data:
         return User.query.get(data['user_id'])
     if 'email' in data:
         return User.query.filter_by(email=data['email']).first()
     return None
+
+def _send_user_verification_email(user):
+    """Generate a 30-minute verification token and email the verification link."""
+    token = jwt.encode({
+        'user_id': user.id,
+        'purpose': 'email_verify',
+        'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=30)
+    }, current_app.config['SECRET_KEY'], algorithm="HS256")
+    frontend_url = os.environ.get('FRONTEND_URL', 'http://localhost:5173').rstrip('/')
+    verify_url = f"{frontend_url}/verify-email?token={token}"
+    return send_verification_email(user.email, user.username, verify_url)
 
 def _cookie_options():
     """Return environment-aware cookie security attributes."""
@@ -68,23 +82,77 @@ def register():
         return jsonify({"message": "Username already taken!", "status": "error"}), 400
 
     hashed_password = generate_password_hash(password, method='pbkdf2:sha256')
-    new_user = User(username=username, email=email, password=hashed_password)
+    new_user = User(username=username, email=email, password=hashed_password, is_verified=False)
 
     try:
         db.session.add(new_user)
         db.session.commit()
-        return jsonify({"message": "Account created! Please login.", "status": "success"}), 201
     except Exception as e:
         db.session.rollback()
         return jsonify({"message": str(e), "status": "error"}), 500
 
+    email_sent = _send_user_verification_email(new_user)
+    if email_sent:
+        return jsonify({
+            "message": "Account created! Please check your email to verify your account.",
+            "status": "success"
+        }), 201
+    return jsonify({
+        "message": "Account created, but we could not send the verification email. Please try resending it.",
+        "status": "success"
+    }), 201
+
+@auth_bp.route('/verify-email', methods=['GET', 'POST'])
+def verify_email():
+    token = request.args.get('token') or (request.get_json(silent=True) or {}).get('token')
+    if not token:
+        return jsonify({"message": "Verification token is missing.", "status": "error"}), 400
+
+    try:
+        data = jwt.decode(token, current_app.config['SECRET_KEY'], algorithms=["HS256"])
+        if data.get('purpose') != 'email_verify':
+            return jsonify({"message": "Invalid verification token.", "status": "error"}), 400
+        user = User.query.get(data.get('user_id'))
+        if not user:
+            return jsonify({"message": "User not found.", "status": "error"}), 404
+        if not user.is_verified:
+            user.is_verified = True
+            db.session.commit()
+        return jsonify({"message": "Email verified successfully! You can now log in.", "status": "success"}), 200
+    except jwt.ExpiredSignatureError:
+        return jsonify({"message": "Verification link has expired. Please request a new one.", "status": "error"}), 400
+    except Exception:
+        return jsonify({"message": "Invalid verification token.", "status": "error"}), 400
+
+@auth_bp.route('/resend-verification', methods=['POST'])
+def resend_verification():
+    data = request.get_json(silent=True) or {}
+    email = (data.get('email') or '').strip()
+    if not email:
+        return jsonify({"message": "Email is required.", "status": "error"}), 400
+
+    user = User.query.filter_by(email=email).first()
+    if user and not user.is_verified:
+        _send_user_verification_email(user)
+
+    return jsonify({
+        "message": "If an unverified account exists for that email, a verification link has been sent.",
+        "status": "success"
+    }), 200
+
 # ✅ 2. LOGIN ROUTE (Token Generator)
 @auth_bp.route('/login', methods=['POST'])
 def login():
-    data = request.get_json()
+    data = request.get_json() or {}
     user = User.query.filter_by(email=data.get('email')).first()
 
-    if user and check_password_hash(user.password, data.get('password')):
+    if user and check_password_hash(user.password, data.get('password') or ''):
+        if not user.is_verified:
+            return jsonify({
+                "message": "Please verify your email before logging in.",
+                "status": "error",
+                "needs_verification": True
+            }), 403
         # 1. Access Token (Expiring in 15 Minutes)
         access_token = jwt.encode({
             'user_id': user.id,

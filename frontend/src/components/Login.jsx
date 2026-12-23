@@ -7,11 +7,15 @@ function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const [resendInfo, setResendInfo] = useState('');
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    setError(''); 
+    setError('');
+    setNeedsVerification(false);
+    setResendInfo('');
     try {
       // ✅ Use config.API_URL
       const res = await axios.post(`${config.API_URL}/login`, 
@@ -25,9 +29,20 @@ function Login() {
     } catch (err) {
       if (err.response) {
         setError(err.response.data.message);
+        setNeedsVerification(Boolean(err.response.data.needs_verification));
       } else {
         setError("Server not responding!");
       }
+    }
+  };
+
+  const handleResendVerification = async () => {
+    setResendInfo('');
+    try {
+      const res = await axios.post(`${config.API_URL}/resend-verification`, { email });
+      setResendInfo(res.data.message);
+    } catch (err) {
+      setResendInfo(err.response?.data?.message || "Could not resend verification email.");
     }
   };
 
@@ -54,7 +69,21 @@ function Login() {
                         {error && (
                             <div className="alert alert-danger text-center p-2 small animate__animated animate__shakeX">
                                 {error}
+                                {needsVerification && (
+                                    <div className="mt-2">
+                                        <button
+                                            type="button"
+                                            className="btn btn-sm btn-outline-danger fw-bold"
+                                            onClick={handleResendVerification}
+                                        >
+                                            Resend Verification Email
+                                        </button>
+                                    </div>
+                                )}
                             </div>
+                        )}
+                        {resendInfo && (
+                            <div className="alert alert-info text-center p-2 small">{resendInfo}</div>
                         )}
 
                         <form onSubmit={handleLogin}>
