@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import axios from 'axios';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import config from '../config'; // ✅ Import Config
 
 function Register() {
@@ -10,7 +10,7 @@ function Register() {
     password: ''
   });
   const [error, setError] = useState('');
-  const navigate = useNavigate();
+  const [success, setSuccess] = useState('');
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -19,12 +19,12 @@ function Register() {
   const handleRegister = async (e) => {
     e.preventDefault();
     setError('');
+    setSuccess('');
     try {
       // ✅ Use config.API_URL
       const res = await axios.post(`${config.API_URL}/register`, formData);
       if (res.data.status === 'success') {
-        alert('Account Created! Please Login.');
-        navigate('/login'); 
+        setSuccess(res.data.message);
       }
     } catch (err) {
       if (err.response) {
@@ -57,6 +57,14 @@ function Register() {
                 </div>
                 
                 {error && <div className="alert alert-danger text-center p-2 small">{error}</div>}
+                {success && (
+                  <div className="alert alert-success text-center p-3 small">
+                    {success}
+                    <div className="mt-2">
+                      <Link to="/login" className="fw-bold text-success">Go to Login</Link>
+                    </div>
+                  </div>
+                )}
                 
                 <form onSubmit={handleRegister}>
                   <div className="mb-3">

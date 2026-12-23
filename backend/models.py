@@ -6,7 +6,8 @@ class User(db.Model):
     username = db.Column(db.String(20), unique=True, nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
     image_file = db.Column(db.String(100), nullable=False, default='default.jpg')
-    password = db.Column(db.String(60), nullable=False) 
+    password = db.Column(db.String(60), nullable=False)
+    is_verified = db.Column(db.Boolean, nullable=False, default=False)
     transactions = db.relationship('Transaction', backref='author', lazy=True)
 
 class Transaction(db.Model):
